@@ -11,7 +11,10 @@ struct ComposeView: View {
     @Environment(AppModel.self) private var app
     @Environment(\.dismiss) private var dismiss
     @State private var editor = ComposeEditorModel()
+    @State private var templates = ComposeTemplates()
     @FocusState private var focus: Focus?
+    /// The field that had the cursor as the templates' panel opened; nil for the message.
+    @State private var fieldBeforeTemplates: Focus?
     @State private var suggestions: [Person] = []
     @State private var isPickingFrom = false
     /// Edit addresses…, from the From menu: Settings' Addresses, in a sheet of its own.
@@ -79,16 +82,23 @@ struct ComposeView: View {
         }
         .background(Color.surfaceRaised)
         .safeAreaInset(edge: .bottom) {
-            FormattingBar(
-                editor: editor,
-                hasAttachments: !composer.files.isEmpty || !composer.kept.isEmpty,
-                isSchedulingLater: isSchedulingLater,
-                attachPhotos: { isPickingPhotos = true },
-                attachFiles: { isImportingFiles = true },
-                link: startLink,
-                sendLater: { focus = nil; editor.blur(); isSchedulingLater = true }
-            )
+            VStack(spacing: 0) {
+                FormattingBar(
+                    editor: editor,
+                    hasAttachments: !composer.files.isEmpty || !composer.kept.isEmpty,
+                    isSchedulingLater: isSchedulingLater,
+                    showsTemplates: templates.isShown,
+                    attachPhotos: { isPickingPhotos = true },
+                    attachFiles: { isImportingFiles = true },
+                    templates: toggleTemplates,
+                    link: startLink,
+                    sendLater: { focus = nil; editor.blur(); isSchedulingLater = true }
+                )
+                .overlay(alignment: .top) { templatesToast }
+                templatesPanel
+            }
         }
+        .background { keyboardMeasure }
         .presentationDragIndicator(.visible)
         .presentationBackground(Color.surfaceRaised)
         // Sent or deleted from another device while it is open: said under the fields.
@@ -116,6 +126,22 @@ struct ComposeView: View {
             }
             .presentationBackground(Color.surfaceRaised)
         }
+        .sheet(isPresented: $templates.isSearching, onDismiss: afterTemplateSearch) {
+            TemplatesSearch(canSave: composer.isWritten, save: saveAsTemplate) { template in
+                templates.afterSearch = .insert(template)
+                templates.isSearching = false
+            }
+        }
+        .sheet(isPresented: $templates.isNaming, onDismiss: { editor.focus() }) {
+            TemplateNameSheet(job: .save(composer)) { name in
+                templates.say(Toast(icon: .check, text: String(localized: "Saved as template “\(name)”")))
+            }
+        }
+        // A field has the cursor: the keyboard is back.
+        .onChange(of: focus) { _, field in
+            if field != nil { templates.leave() }
+        }
+        .task { await app.loadTemplates() }
         .task(id: query) { await suggest() }
         .onAppear(perform: setUp)
         .onChange(of: composer.signature) { showSignature() }
@@ -517,13 +543,19 @@ struct ComposeView: View {
         }
         editor.focused = {
             focus = nil
+            templates.leave()
             if isPickingFrom { isPickingFrom = false }
         }
         editor.ready = {
             editor.load(html: composer.written, quoted: composer.quoted, focus: false)
             showSignature()
+            // Opened from Mailboxes › Templates: its message goes in, ready to go on after it.
+            if let template = composer.template {
+                composer.template = nil
+                editor.insertTemplate(template)
+            }
         }
-        if composer.to.isEmpty && composer.kind != .draft {
+        if composer.template == nil && composer.to.isEmpty && composer.kind != .draft {
             focus = .recipients(.to)
         }
         #if DEBUG
@@ -549,6 +581,101 @@ struct ComposeView: View {
             // Another one was chosen while they were read.
             guard composer.signature == signature else { return }
             editor.showSignature(shown, edited: signature?.isEdited == true)
+        }
+    }
+
+    // MARK: Templates
+
+    /// Between the bar and the bottom, in the keyboard's place.
+    @ViewBuilder
+    private var templatesPanel: some View {
+        if templates.panelHeight > 0 {
+            TemplatesPanel(
+                shelf: templates.shelf, canSave: composer.isWritten,
+                failed: { templates.say(Toast(icon: .alert, text: $0, duration: Toast.telling)) },
+                search: {
+                    templates.shelf.settle()
+                    templates.isSearching = true
+                },
+                save: saveAsTemplate, choose: insert
+            )
+            .frame(height: templates.panelHeight)
+            .frame(height: templates.shownHeight, alignment: .top)
+            .clipped()
+        }
+    }
+
+    @ViewBuilder
+    private var templatesToast: some View {
+        if let toast = templates.toast {
+            ToastView(toast: toast, bottomGap: 6) { _ in }
+                // Over the bar, not on it.
+                .frame(height: 0, alignment: .bottom)
+                .id(toast.id)
+                .transition(.opacity)
+        }
+    }
+
+    /// How much of the composer the keyboard covers, for the panel to be as tall.
+    private var keyboardMeasure: some View {
+        ZStack {
+            Color.clear
+                .onGeometryChange(for: CGFloat.self) { $0.safeAreaInsets.bottom } action: { templates.bottomChanged($0) }
+            Color.clear
+                .onGeometryChange(for: ComposeTemplates.Resting.self) { proxy in
+                    ComposeTemplates.Resting(height: proxy.size.height, bottom: proxy.safeAreaInsets.bottom)
+                } action: { templates.restingChanged($0) }
+                .ignoresSafeArea(.keyboard, edges: .bottom)
+        }
+    }
+
+    /// The bar's Templates: the panel in the keyboard's place, then the keyboard again, for the
+    /// field that had it. The message keeps its cursor, out of sight.
+    private func toggleTemplates() {
+        if templates.isShown {
+            templates.leave()
+            if let fieldBeforeTemplates { focus = fieldBeforeTemplates } else { editor.focus() }
+        } else {
+            fieldBeforeTemplates = focus
+            focus = nil
+            editor.blur()
+            isPickingFrom = false
+            templates.show()
+            Task { await app.loadTemplates() }
+        }
+    }
+
+    /// Puts a template in at the cursor, and its subject where there is none; the keyboard
+    /// comes back for what follows.
+    private func insert(_ template: SavedTemplate) {
+        composer.takeSubject(of: template.kept)
+        templates.leave()
+        editor.insertTemplate(template.kept.html)
+    }
+
+    private func saveAsTemplate() {
+        guard composer.isWritten else {
+            let nothing = Toast(icon: .info, text: TemplateError.Empty.words)
+            if templates.isSearching { templates.isSearching = false }
+            templates.say(nothing)
+            return
+        }
+        if templates.isSearching {
+            templates.afterSearch = .save
+            templates.isSearching = false
+        } else {
+            templates.leave()
+            templates.isNaming = true
+        }
+    }
+
+    private func afterTemplateSearch() {
+        let next = templates.afterSearch
+        templates.afterSearch = nil
+        switch next {
+        case .insert(let template): insert(template)
+        case .save: saveAsTemplate()
+        case nil: break
         }
     }
 

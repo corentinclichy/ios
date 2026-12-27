@@ -9,14 +9,15 @@ extension AppModel {
     // MARK: Opening the composer
 
     /// A new, empty message from the account shown, from Gmail's default address (as in
-    /// Gmail), with that address's signature.
-    func compose() async {
+    /// Gmail), with that address's signature; `template`: filled with it.
+    func compose(from template: MailTemplate? = nil) async {
         guard let from = defaultFrom else { return }
         let composer = Composer(kind: .new, from: from)
         composer.alias = account(from)?.newMessageAlias
         composer.applyAlwaysBcc(account(from)?.alwaysBcc ?? [])
         composer.signature = await startingSignature(for: from, alias: composer.alias)
         await startProtected(composer)
+        if let template { composer.start(from: template) }
         present(composer)
     }
 

@@ -200,6 +200,8 @@ struct DuoSplitView: View {
             if let scheduled = navigation.scheduled {
                 NavigationStack { ScheduledView(list: scheduled) }
                     .id(scheduled)
+            } else if navigation.showsTemplates {
+                NavigationStack { TemplatesView() }
             } else if let mailbox = navigation.mailbox ?? (app.showsEveryAccount ? .allInboxes : nil) {
                 NavigationStack(path: pages(over: mailbox)) {
                     MailboxListView(key: mailbox)
@@ -207,7 +209,7 @@ struct DuoSplitView: View {
                             switch page {
                             case .thread(let id): ThreadView(id: id).environment(\.asksAboutSender, navigation.mailboxPages.contains(.gatekeeper))
                             case .gatekeeper: GatekeeperView(key: mailbox)
-                            case .mailbox, .scheduled: EmptyView()
+                            case .mailbox, .scheduled, .templates: EmptyView()
                             }
                         }
                 }

@@ -78,6 +78,7 @@ extension AppModel {
             await spaceMutesChanged()
         }
         await loadPreferences()
+        await loadTemplates()
         avatarColors.readAgain()
         await applyDevicePreferences(from: bytes)
         let added = Set(done.added.map { $0.lowercased() })
@@ -128,7 +129,7 @@ extension AppModel {
         if review.filtersLeftOut > 0 {
             sentence += " " + String(localized: "\(Int(review.filtersLeftOut)) filters could not be added.", comment: "Settings › Backup, after importing.")
         }
-        return sentence
+        return sentence + leftOutTemplates(review)
     }
 
     /// Addresses as a sentence lists them: "a, b and c".

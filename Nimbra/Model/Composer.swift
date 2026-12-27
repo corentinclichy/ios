@@ -99,6 +99,9 @@ final class Composer: Identifiable {
     var written = ""
     /// What was written, as text.
     var text = ""
+    /// The HTML of the template it starts with, until the editor's page takes it
+    /// (`ComposeEditorModel.insertTemplate`), which then says what is written.
+    @ObservationIgnored var template: String?
     var signature: Signature?
     /// The signature as text, as the editor shows it (for the text part).
     var signatureText = ""
@@ -202,7 +205,7 @@ final class Composer: Identifiable {
     /// Anything typed or attached. The addresses its account always puts in Bcc and its own
     /// public key are neither.
     var hasContent: Bool {
-        !text.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty
+        !text.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty || TemplateText.hasPicture(written)
             || !(to + cc + bcc.filter { !Self.holds($0, in: alwaysBcc) }).isEmpty
             || [typingTo, typingCc, typingBcc].contains { !$0.trimmingCharacters(in: .whitespaces).isEmpty }
             || !subject.trimmingCharacters(in: .whitespaces).isEmpty
