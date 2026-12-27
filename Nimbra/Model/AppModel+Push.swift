@@ -94,6 +94,7 @@ extension AppModel {
         for account in accounts where account.kind == .microsoft && categories[account.id] == nil {
             await loadCategories(account.id)
         }
+        if accounts.contains(where: { $0.kind == .microsoft }) { await loadGatekeeper() }
         // MARK: Filters: and so does an account that has some.
         for account in accounts where account.kind == .microsoft && filters[account.id] == nil {
             await loadFilters(account.id)
@@ -171,14 +172,14 @@ extension AppModel {
     }
 
     /// Whether the account's push would tell of mail it was asked not to: Microsoft's is filled
-    /// in by the extension, which cannot tell what is important (`setImportantOnly`) nor what a
-    /// filter reads, archives or bins (only the app's own check runs them); filters
-    /// that could not be read count as some. Such an account is not pushed: the app's own check
-    /// tells, as for an account without push.
+    /// in by the extension, which cannot tell what is important (`setImportantOnly`), nor who
+    /// waits in Gatekeeper, nor what a filter reads, archives or bins (only the app's own check
+    /// runs them). A Gatekeeper or filters that could not be read count as on. Such an account
+    /// is not pushed: the app's own check tells, as for an account without push.
     func pushTellsTooMuch(_ id: Account.ID) -> Bool {
         guard account(id)?.kind == .microsoft else { return false }
         let hasFilters = filters[id].map { !$0.isEmpty } ?? unreadableFilters.contains(id)
-        return notifiesImportantOnly(id) || hasFilters
+        return notifiesImportantOnly(id) || gatekeeperOn.contains(id) || gatekeeperUnknown.contains(id) || hasFilters
     }
 
     // MARK: Steps

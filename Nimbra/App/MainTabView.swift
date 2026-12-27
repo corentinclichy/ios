@@ -142,12 +142,12 @@ struct MainTabView: View {
     private func content(_ tab: AppTab) -> some View {
         Group {
             switch tab {
-            case .inbox: InboxView(path: $navigation.inboxPath, reservesHeaderSpace: usesFloatingSidebar)
+            case .inbox: InboxView(path: $navigation.inboxPages, reservesHeaderSpace: usesFloatingSidebar)
             case .mailboxes:
                 if usesFloatingSidebar {
                     if let key = navigation.mailbox {
                         MailboxListView(
-                            key: key, portraitPath: $navigation.mailboxThreadPath,
+                            key: key, portraitPath: $navigation.mailboxPages,
                             onPortraitAccountSelected: { navigation.list = .inbox }
                         )
                         .id(key)

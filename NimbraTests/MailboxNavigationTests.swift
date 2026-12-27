@@ -127,4 +127,32 @@ struct MailboxNavigationTests {
         #expect(navigation.tab == .inbox)
         #expect(navigation.readerThread == thread)
     }
+
+    @Test func gatekeeperStaysUnderItsMailBetweenTheLayouts() {
+        let thread = MailThread.ID(account: "g1", thread: "first")
+        var navigation = MailboxNavigation()
+        navigation.inboxPages = [.gatekeeper, .thread(thread)]
+        #expect(navigation.showsGatekeeper)
+        #expect(navigation.readerThread == thread)
+        // Beside the list, the answered mail closes and the list stays.
+        navigation.readerThread = nil
+        #expect(navigation.inboxPages == [.gatekeeper])
+        navigation.showsGatekeeper = false
+        #expect(navigation.inboxPages.isEmpty)
+
+        navigation.list = .listing(.allInboxes)
+        navigation.showsGatekeeper = true
+        navigation.readerThread = thread
+        #expect(navigation.mailboxPath == [.mailbox(.allInboxes), .gatekeeper, .thread(thread)])
+        // The same pages where the mailbox's list has a stack of its own (the Duo).
+        #expect(navigation.mailboxPages == [.gatekeeper, .thread(thread)])
+        navigation.mailboxPages = [.gatekeeper]
+        #expect(navigation.showsGatekeeper)
+        #expect(navigation.readerThread == nil)
+        navigation.mailboxPages = []
+        #expect(navigation.mailboxPath == [.mailbox(.allInboxes)])
+        navigation.showsGatekeeper = true
+        navigation.list = .inbox
+        #expect(!navigation.showsGatekeeper)
+    }
 }

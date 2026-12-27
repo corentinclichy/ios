@@ -31,10 +31,13 @@ extension AppModel {
             await refreshEvery(.inbox)
         }
         if let accountID { await loadSnoozed(accountID) }
+        await loadWaitingMail()
         // What came in, kept before it is opened.
         readInboxAhead()
         // MARK: Notifications
         await afterRefresh()
+        // Looking for what is new also finds who waits.
+        await loadWaitingMail()
         // MARK: Filters: what arrived while Nimbra was closed, once the lists are up to date.
         startFilterSweep()
     }

@@ -232,6 +232,17 @@ nonisolated final class FakeEngine: MailEngine {
         var searched: [String] = []
         /// The accounts an every-account list could not reach.
         var unreached: Set<String> = []
+        // MARK: Gatekeeper (`FakeEngine+Gatekeeper`)
+        /// The accounts that hold mail back, and what waits in each.
+        var screening: Set<String> = []
+        var held: [String: [NimbraCore.ThreadRow]] = [:]
+        /// What `checkScreener` finds: then what waits.
+        var heldFresh: [String: [NimbraCore.ThreadRow]]?
+        /// What an answer took off `held`, for Undo, by "account address".
+        var answeredHeld: [String: [NimbraCore.ThreadRow]] = [:]
+        /// Holds each `screenerWaiting` after it was read, once it said it started.
+        var heldGate: DispatchSemaphore?
+        var heldStarted: AsyncStream<Void>.Continuation?
         /// Who the engine reads a due draft's sender as, once: what `draft` answers by id.
         var drafts: [String: DraftMessage] = [:]
     }
@@ -1195,6 +1206,8 @@ nonisolated final class FakeEngine: MailEngine {
 
     func moveToLabel(accountId: String, threadId: String, labelId: String, from: Mailbox) throws {
         try record("moveToLabel \(threadId) \(labelId) \(from)", "moveToLabel")
+        // As the engine: out of the inbox, it waits no more.
+        if from.isInboxLike { state.withLock { $0.held[accountId]?.removeAll { $0.id == threadId } } }
     }
 
     func blockSender(accountId: String, address: String, threadId: String?, from: Mailbox) throws {

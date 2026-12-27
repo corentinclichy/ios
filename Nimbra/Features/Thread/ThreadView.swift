@@ -39,6 +39,11 @@ struct ThreadView: View {
     // MARK: Signing and encrypting
     /// A page of Settings over the thread: a key to compare, or the account's Security.
     @State private var settingsPage: SettingsRoute?
+    // MARK: Gatekeeper
+    @Environment(\.gatekeeper) private var gatekeeper
+    @Environment(\.asksAboutSender) private var asksAboutSender
+    /// The sender was answered: the page is leaving, as it was.
+    @State private var answered: Person?
     // MARK: Mailboxes
     @State private var labelling: LabelRequest?
     /// Filter messages like this: the new filter being made.
@@ -100,7 +105,7 @@ struct ThreadView: View {
             } else {
                 // Done, trashed or snoozed from here: the thread has left the mailbox. (Before
                 // it was shown, it is still being listed: a link or a launch can open it first.)
-                Color.bgList.onAppear { if wasShown { dismiss() } }
+                Color.bgList.onAppear { if wasShown, answered == nil { dismiss() } }
             }
         }
     }
@@ -131,6 +136,11 @@ struct ThreadView: View {
     private func content(_ thread: MailThread) -> some View {
         ScrollView {
             VStack(alignment: .leading, spacing: 18) {
+                if let person = askedAbout {
+                    GatekeeperAsk(name: person.nameOrAddress) { accept in answerSender(person, accept: accept) }
+                        // A little past the text's margin on both sides.
+                        .padding(.horizontal, -4)
+                }
                 if !thread.labels.isEmpty {
                     HStack(spacing: 6) {
                         ForEach(thread.labels, id: \.self) { label in
@@ -248,6 +258,29 @@ struct ThreadView: View {
         }
         .task(id: id) { await app.open(id) }
         .onDisappear { AttachmentFiles.remove(for: id) }
+    }
+
+    // MARK: Gatekeeper
+
+    /// Who the question above the mail is about: opened from Gatekeeper, its sender still waits
+    /// for an answer (or was answered just now, until the page has left).
+    private var askedAbout: Person? {
+        if let answered { return answered }
+        guard asksAboutSender else { return nil }
+        return app.waitingMail.first { $0.id == id }?.sender
+    }
+
+    /// The ⋯ menu's Block sender, while the question is above the mail: the same answer.
+    private var blockAsked: (() -> Void)? {
+        guard let person = askedAbout else { return nil }
+        return { answerSender(person, accept: false) }
+    }
+
+    /// Accept or Block from the open mail: back to the list, or to the inbox after the last one.
+    private func answerSender(_ person: Person, accept: Bool) {
+        guard answered == nil else { return }
+        answered = person
+        gatekeeper?.answer(id, accept, app)
     }
 
     /// Whether any of its messages has an OpenPGP key attached.
@@ -475,7 +508,7 @@ struct ThreadView: View {
             Label { Text("Mark as unread") } icon: { Icon(.mail) }
         }
         // MARK: Mailboxes · Label, Move to, Star, Block sender
-        ThreadMailboxMenu(id: id, labelling: $labelling, filtering: $filtering)
+        ThreadMailboxMenu(id: id, labelling: $labelling, filtering: $filtering, blockAsked: blockAsked)
         if app.sortsSender(id) {
             Button { sorting = id } label: {
                 Label { Text("Always show in…") } icon: { Icon(.inbox) }
