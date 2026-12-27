@@ -41,6 +41,8 @@ struct ThreadView: View {
     @State private var settingsPage: SettingsRoute?
     // MARK: Mailboxes
     @State private var labelling: LabelRequest?
+    /// Filter messages like this: the new filter being made.
+    @State private var filtering: FilterForm?
     @State private var deleting: MailThread.ID?
     /// Whose sender "Always show in…" is about.
     @State private var sorting: MailThread.ID?
@@ -178,7 +180,7 @@ struct ThreadView: View {
             if layout.hasActionBar {
                 // The tabs' toast (Undo) over the bar rather than on it (`ThreadToastHost`).
                 VStack(spacing: 8) {
-                    if toastHost != nil, let toast = app.toast {
+                    if toastHost != nil, let toast = app.windowToast {
                         ToastView(toast: toast, bottomGap: 0) { action in
                             Task { await app.run(action) }
                         }
@@ -197,7 +199,7 @@ struct ThreadView: View {
                         forward: { answer(.forward) }
                     )
                 }
-                .animation(.smooth(duration: 0.25), value: app.toast)
+                .animation(.smooth(duration: 0.25), value: app.windowToast)
                 .onAppear { toastHost?.show(by: id) }
                 .onDisappear { toastHost?.leave(by: id) }
             }
@@ -236,6 +238,7 @@ struct ThreadView: View {
         }
         // MARK: Mailboxes
         .sheet(item: $labelling) { LabelsSheet(request: $0) }
+        .sheet(item: $filtering) { FilterSheet(form: $0) }
         .deletesForever($deleting)
         .sortsSender($sorting)
         .quickLookPreview($previewURL)
@@ -472,7 +475,7 @@ struct ThreadView: View {
             Label { Text("Mark as unread") } icon: { Icon(.mail) }
         }
         // MARK: Mailboxes · Label, Move to, Star, Block sender
-        ThreadMailboxMenu(id: id, labelling: $labelling)
+        ThreadMailboxMenu(id: id, labelling: $labelling, filtering: $filtering)
         if app.sortsSender(id) {
             Button { sorting = id } label: {
                 Label { Text("Always show in…") } icon: { Icon(.inbox) }
