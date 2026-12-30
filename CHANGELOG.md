@@ -113,6 +113,7 @@ What changes in the iOS app. The format follows [Keep a Changelog](https://keepa
 - **A warning before your password goes to another organization.** When the mail server listed for an address belongs to someone else, Nimbra names it and asks before sending your password there (core 0.1.118).
 
 ### Fixed
+- **Undo takes back several answers in Gatekeeper.** Accept or block people one after the other and one notice counts them, with Undo for all of them: before, it only took back the last one. Block and Accept are also further apart, and a second tap right after an answer does nothing. Thanks, [corentinclichy](https://github.com/corentinclichy).
 - **Sheets fit what they show.** Labels, Send later, Always show in…, Security, Full Link and the settings import are as tall as their content, with no empty space under it. Short ones, Add account too, have no Close: swipe down, or tap outside. Thanks, [corentinclichy](https://github.com/corentinclichy).
 - **The inbox keeps loading older mail.** Scrolling to the end of the inbox brought one more page, then a spinner that never stopped. It now goes on to the oldest message, also when Unread hides most of them. Thanks, [corentinclichy](https://github.com/corentinclichy).
 - **Undo puts the unread counts back.** After Undo of Done, Trash or Spam on an unread conversation, the inbox's count and the number on Nimbra's icon stayed one too low until the next check for mail. They now follow at once. Thanks, [corentinclichy](https://github.com/corentinclichy).
