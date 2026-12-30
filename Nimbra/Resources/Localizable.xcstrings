@@ -70477,6 +70477,155 @@
         }
       }
     },
+    "Home" : {
+      "comment" : "Spaces: the switcher's item standing for every account while there are no Spaces.",
+      "localizations" : {
+        "cs" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Domů"
+          }
+        },
+        "da" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Hjem"
+          }
+        },
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Start"
+          }
+        },
+        "el" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Αρχική"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Inicio"
+          }
+        },
+        "fi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Koti"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Accueil"
+          }
+        },
+        "hu" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Kezdőlap"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Home"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "ホーム"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "홈"
+          }
+        },
+        "nb" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Hjem"
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Start"
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Start"
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Início"
+          }
+        },
+        "pt-PT" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Início"
+          }
+        },
+        "ro" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Acasă"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Главная"
+          }
+        },
+        "sq" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Kreu"
+          }
+        },
+        "sv" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Hem"
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ana sayfa"
+          }
+        },
+        "uk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Головна"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "主页"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "首頁"
+          }
+        }
+      }
+    },
     "Home, all accounts" : {
       "comment" : "Spaces: what VoiceOver says of the switcher's one item before there are Spaces.",
       "localizations" : {
@@ -76697,6 +76846,12 @@
         "da" : {
           "variations" : {
             "plural" : {
+              "one" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "Dens %lld område erstatter dine."
+                }
+              },
               "other" : {
                 "stringUnit" : {
                   "state" : "translated",
@@ -76709,6 +76864,12 @@
         "de" : {
           "variations" : {
             "plural" : {
+              "one" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "Sein %lld Bereich ersetzt deine."
+                }
+              },
               "other" : {
                 "stringUnit" : {
                   "state" : "translated",
@@ -76721,6 +76882,12 @@
         "el" : {
           "variations" : {
             "plural" : {
+              "one" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "Ο %lld χώρος του αντικαθιστά τους δικούς σας."
+                }
+              },
               "other" : {
                 "stringUnit" : {
                   "state" : "translated",
@@ -76733,6 +76900,12 @@
         "en" : {
           "variations" : {
             "plural" : {
+              "one" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "Its %lld Space replaces yours."
+                }
+              },
               "other" : {
                 "stringUnit" : {
                   "state" : "translated",
@@ -76745,6 +76918,12 @@
         "es" : {
           "variations" : {
             "plural" : {
+              "one" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "Su %lld espacio sustituye a los tuyos."
+                }
+              },
               "other" : {
                 "stringUnit" : {
                   "state" : "translated",
@@ -76757,6 +76936,12 @@
         "fi" : {
           "variations" : {
             "plural" : {
+              "one" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "Sen %lld tila korvaa omasi."
+                }
+              },
               "other" : {
                 "stringUnit" : {
                   "state" : "translated",
@@ -76769,6 +76954,12 @@
         "fr" : {
           "variations" : {
             "plural" : {
+              "one" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "Son %lld espace remplace les vôtres."
+                }
+              },
               "other" : {
                 "stringUnit" : {
                   "state" : "translated",
@@ -76793,6 +76984,12 @@
         "it" : {
           "variations" : {
             "plural" : {
+              "one" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "Il suo %lld spazio sostituisce i tuoi."
+                }
+              },
               "other" : {
                 "stringUnit" : {
                   "state" : "translated",
@@ -76829,6 +77026,12 @@
         "nb" : {
           "variations" : {
             "plural" : {
+              "one" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "Dens %lld område erstatter dine."
+                }
+              },
               "other" : {
                 "stringUnit" : {
                   "state" : "translated",
@@ -76841,6 +77044,12 @@
         "nl" : {
           "variations" : {
             "plural" : {
+              "one" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "De %lld ruimte erin vervangt de jouwe."
+                }
+              },
               "other" : {
                 "stringUnit" : {
                   "state" : "translated",
@@ -76883,6 +77092,12 @@
         "pt-BR" : {
           "variations" : {
             "plural" : {
+              "one" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "O %lld espaço dele substitui os seus."
+                }
+              },
               "other" : {
                 "stringUnit" : {
                   "state" : "translated",
@@ -76895,6 +77110,12 @@
         "pt-PT" : {
           "variations" : {
             "plural" : {
+              "one" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "O %lld espaço do ficheiro substitui os seus."
+                }
+              },
               "other" : {
                 "stringUnit" : {
                   "state" : "translated",
@@ -76911,6 +77132,12 @@
                 "stringUnit" : {
                   "state" : "translated",
                   "value" : "Cele %lld spații ale sale le înlocuiesc pe ale dvs."
+                }
+              },
+              "one" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "Cel %lld spațiu al său le înlocuiește pe ale dvs."
                 }
               },
               "other" : {
@@ -76955,6 +77182,12 @@
         "sq" : {
           "variations" : {
             "plural" : {
+              "one" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%lld hapësira e tij zëvendëson tuajat."
+                }
+              },
               "other" : {
                 "stringUnit" : {
                   "state" : "translated",
@@ -76967,6 +77200,12 @@
         "sv" : {
           "variations" : {
             "plural" : {
+              "one" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "Dess %lld område ersätter dina."
+                }
+              },
               "other" : {
                 "stringUnit" : {
                   "state" : "translated",
