@@ -15,11 +15,13 @@ struct ListColumn: View {
     let sidebarButton: SidebarButton
     /// Gatekeeper is open over the list.
     @Binding var showsGatekeeper: Bool
+    /// The sender group open over the list.
+    @Binding var senderGroup: SenderGroupRef?
     @Environment(AppModel.self) private var app
     @Environment(\.showsDuoInboxListActions) private var showsDuoInboxListActions
 
     var body: some View {
-        NavigationStack {
+        NavigationStack(path: path) {
             Group {
                 switch list {
                 case .inbox where app.isInEmptySpace:
@@ -44,12 +46,27 @@ struct ListColumn: View {
                     .environment(\.selectThread) { selection = $0 }
                     .environment(\.gatekeeper, gatekeeper)
             }
-            .environment(\.gatekeeper, gatekeeper)
-            .environment(\.selectedThread, .some(selection))
-            // Rows pick the thread beside the list; nothing is pushed over it.
-            .environment(\.selectThread) { selection = $0 }
+            .navigationDestination(for: MailboxNavigation.MailboxPage.self) { page in
+                if case .senderGroup(let ref) = page { SenderGroupView(ref: ref) }
+            }
             .toolbar(.hidden, for: .navigationBar)
             .safeAreaBar(edge: .top) { bar }
+        }
+        .environment(\.pushesMailboxPages, true)
+        .environment(\.gatekeeper, gatekeeper)
+        // Rows, an open group's too, pick the thread beside the list; none is pushed over it.
+        .environment(\.selectedThread, .some(selection))
+        .environment(\.selectThread) { selection = $0 }
+    }
+
+    /// The open group as the stack's page.
+    private var path: Binding<[MailboxNavigation.MailboxPage]> {
+        Binding {
+            senderGroup.map { [.senderGroup($0)] } ?? []
+        } set: { pages in
+            senderGroup = pages.lazy.compactMap { page in
+                if case .senderGroup(let ref) = page { ref } else { nil }
+            }.first
         }
     }
 
@@ -68,13 +85,7 @@ struct ListColumn: View {
     // MARK: Bar
 
     /// The list's key, where it is selected in.
-    private var key: ListingKey? {
-        switch list {
-        case .inbox: app.inboxKey
-        case .listing(let key): key
-        case .scheduled, .templates: nil
-        }
-    }
+    private var key: ListingKey? { app.listingKey(list) }
 
     /// The Scheduled list and the templates have nothing to select or mark as read.
     private var hasMore: Bool {

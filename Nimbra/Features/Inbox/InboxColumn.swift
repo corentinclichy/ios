@@ -116,12 +116,14 @@ struct InboxList: View {
             // An empty stack must still offer a full-width surface for the pull.
             .frame(maxWidth: .infinity, alignment: .leading)
         }
+        .wakesListEnd()
         .animation(.smooth(duration: 0.3), value: threads.isEmpty)
         .pullToRefresh(pulled: $pulled) { await app.refreshInboxCountingNew() }
         .scrollEdgeEffectStyle(.soft, for: .top)
         // MARK: Selection: the actions' bar at the list's foot (no tabs beside a thread).
         .selectsThreads(in: app.inboxKey, sitsOnTabBar: false)
         .followsSelectedThread()
+        .senderGroupAlerts(app.inboxKey)
         .background {
             if threads.isEmpty, listing?.isListed == true {
                 if showsInboxZero { InboxZeroView(pull: pulled) }
