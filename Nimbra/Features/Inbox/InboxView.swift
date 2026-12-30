@@ -27,17 +27,29 @@ struct InboxView: View {
         let threads = app.inboxThreads
         let shown = app.inboxFilter.apply(threads)
         let listing = app.inboxListing
+        let toSignIn = app.inboxAccountsToSignIn
         NavigationStack(path: $path) {
             ScrollView {
                 VStack(alignment: .leading, spacing: 0) {
-                    if app.inboxHasSplit, !(zeroIsBare && app.isWholeInboxZero) {
+                    // In a category the chips stay: they are the way back to the whole inbox.
+                    if app.inboxHasSplit, toSignIn.isEmpty || app.shownSplit != nil, !(zeroIsBare && app.isWholeInboxZero) {
                         SplitChips()
                             .padding(.top, 12)
                             .padding(.bottom, 16)
                     }
-                    GatekeeperLine(key: app.inboxKey, overZero: threads.isEmpty && listing?.isListed == true)
-                        .padding(.top, app.inboxHasSplit ? 0 : 8)
-                    if !threads.isEmpty {
+                    if toSignIn.isEmpty {
+                        SignedOutCard(key: app.inboxKey)
+                            .padding(.top, app.inboxHasSplit ? 0 : 8)
+                        GatekeeperLine(key: app.inboxKey, overZero: threads.isEmpty && listing?.isListed == true)
+                            .padding(.top, app.inboxHasSplit ? 0 : 8)
+                    }
+                    if !toSignIn.isEmpty {
+                        SignInList(
+                            accounts: toSignIn, starts: { app.reconnecting = toSignIn.map(\.id) },
+                            open: app.canOpenInbox ? { withAnimation(.smooth(duration: 0.3)) { app.reconnecting = [] } } : nil
+                        )
+                        .transition(.opacity)
+                    } else if !threads.isEmpty {
                         // All or Unread is chosen under More (`InboxToolbar`).
                         Color.clear.frame(height: app.inboxHasSplit ? 0 : 12)
                         if shown.isEmpty {
@@ -80,7 +92,7 @@ struct InboxView: View {
             // so Inbox zero behind it is laid out on the screen.
             .frame(maxWidth: .infinity, maxHeight: .infinity)
             .background {
-                if threads.isEmpty, listing?.isListed == true {
+                if threads.isEmpty, listing?.isListed == true, toSignIn.isEmpty {
                     InboxZeroView(pull: pulled)
                 } else {
                     Color.bgList

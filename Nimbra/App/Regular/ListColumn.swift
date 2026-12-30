@@ -98,7 +98,7 @@ struct ListColumn: View {
     /// Nothing listed and nothing unread: More has nothing to offer (the inbox's has its filter).
     private var isMoreEmpty: Bool {
         guard list != .inbox, let key else { return false }
-        return app.selectableThreads(in: key).isEmpty && !app.hasUnread(in: key)
+        return app.selectableThreads(in: key).isEmpty && (!app.hasUnread(in: key) || app.listsAccountsToSignIn(list))
     }
 
     @ViewBuilder
@@ -169,7 +169,8 @@ struct ListColumn: View {
     @ViewBuilder
     private var more: some View {
         @Bindable var app = app
-        if let key, !app.selectableThreads(in: key).isEmpty {
+        // Not while accounts to sign in to are listed in the mail's place: it isn't in sight.
+        if let key, !app.listsAccountsToSignIn(list), !app.selectableThreads(in: key).isEmpty {
             Button("Select") { withAnimation(.smooth(duration: 0.25)) { app.beginSelecting(in: key) } }
         }
         if list == .inbox {
@@ -183,7 +184,7 @@ struct ListColumn: View {
             }
             .pickerStyle(.inline)
         }
-        if let key { MarkAllReadButton(key: key) }
+        if let key, !app.listsAccountsToSignIn(list) { MarkAllReadButton(key: key) }
     }
 
     // MARK: Title
