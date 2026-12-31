@@ -2,12 +2,14 @@ import SwiftUI
 import WidgetKit
 
 /// The newest mail of every account: three conversations in a medium widget, six in a large
-/// one, there under their accounts unless it is set to mix them.
+/// one, there under their Spaces or accounts unless it is set to mix them.
 struct InboxView: View {
     let snapshot: WidgetSnapshot
     let space: String?
     /// The conversation just done, while Undo is offered.
     let held: WidgetSnapshot.Held?
+    /// The Spaces to lay it out by; none to go by account.
+    let places: [WidgetSnapshot.Account]
     let isTogether: Bool
     @Environment(\.widgetFamily) private var family
 
@@ -15,7 +17,7 @@ struct InboxView: View {
     private var room: Int { isLarge ? 6 : 3 }
 
     var body: some View {
-        let groups = isLarge && !isTogether ? WidgetGroups(snapshot, room: room) : nil
+        let groups = isLarge && !isTogether ? WidgetGroups(snapshot, places: places, room: room) : nil
         if snapshot.conversations.isEmpty {
             empty
         } else if let groups, !groups.groups.isEmpty {
@@ -43,7 +45,28 @@ struct InboxView: View {
         }
     }
 
-    // MARK: Under their accounts
+    /// Where a tap on a heading goes.
+    private func link(_ heading: WidgetSnapshot.Account) -> WidgetLink {
+        places.isEmpty ? .account(heading.id) : .space(heading.id)
+    }
+
+    private func account(of conversation: WidgetSnapshot.Conversation) -> WidgetSnapshot.Account? {
+        snapshot.accounts.first { $0.id == conversation.id.account }
+    }
+
+    /// Under a Space with several accounts, the one it is in.
+    private func accountInPlace(of conversation: WidgetSnapshot.Conversation) -> WidgetSnapshot.Account? {
+        guard !places.isEmpty, let own = account(of: conversation) else { return nil }
+        return snapshot.accounts.count { $0.space == own.space } > 1 ? own : nil
+    }
+
+    /// In a list of all: its Space, or its account.
+    private func place(of conversation: WidgetSnapshot.Conversation) -> WidgetSnapshot.Account? {
+        guard snapshot.accounts.count > 1, let own = account(of: conversation) else { return nil }
+        return places.first { $0.id == own.space } ?? own
+    }
+
+    // MARK: Under their Spaces or accounts
 
     private func grouped(_ all: WidgetGroups) -> some View {
         VStack(alignment: .leading, spacing: 0) {
@@ -53,9 +76,9 @@ struct InboxView: View {
                     // the finger as it comes and goes.
                     Spacer(minLength: 4).frame(maxHeight: all.rest.isEmpty ? 12 : 20)
                 }
-                Opens(.account(group.account.id)) { heading(group.account) }
+                Opens(link(group.account)) { heading(group.account) }
                 ForEach(group.conversations) { conversation in
-                    ConversationLine(conversation: conversation, account: nil, isLarge: true, face: 28)
+                    ConversationLine(conversation: conversation, account: accountInPlace(of: conversation), isLarge: true, face: 28)
                         .frame(minHeight: 32, maxHeight: 42)
                 }
             }
@@ -94,7 +117,7 @@ struct InboxView: View {
     private func rest(_ accounts: [WidgetSnapshot.Account]) -> some View {
         HStack(spacing: 14) {
             ForEach(accounts.prefix(2)) { account in
-                Opens(.account(account.id)) {
+                Opens(link(account)) {
                     HStack(spacing: 5) {
                         AccountLetter(account: account, size: 16)
                         Text(verbatim: account.short)
@@ -141,7 +164,7 @@ struct InboxView: View {
             let shown = snapshot.conversations.prefix(room)
             ForEach(shown) { conversation in
                 ConversationLine(
-                    conversation: conversation, account: snapshot.accounts.count > 1 ? snapshot.accounts.first { $0.id == conversation.id.account } : nil,
+                    conversation: conversation, account: place(of: conversation),
                     isLarge: isLarge, face: isLarge ? 34 : 28
                 )
                 .frame(minHeight: 30, maxHeight: isLarge ? 54 : 40)

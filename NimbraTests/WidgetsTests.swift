@@ -93,6 +93,21 @@ struct WidgetsTests {
         #expect(left.of(space: work).unread == 0)
     }
 
+    @Test func withSpacesTheMailIsUnderThem() async throws {
+        let app = await signedIn(twoInboxes())
+        #expect(app.widgetStore.snapshot?.places.isEmpty == true)
+        let work = try #require(await app.addSpace(name: "Work", icon: "briefcase", color: nil, moving: ["i1"], shows: false))
+        await app.updateWidgets()
+        let snapshot = try #require(app.widgetStore.snapshot)
+        #expect(snapshot.places.map(\.unread) == [1, 1])
+        #expect(snapshot.places.last?.icon == "briefcase")
+        let groups = WidgetGroups(snapshot, places: snapshot.places, room: 6).groups
+        #expect(groups.map { $0.conversations.map(\.id.thread) } == [["a", "c"], ["b"]])
+        #expect(groups.last?.account.id == work)
+        // Within one Space, there is nothing to tell apart.
+        #expect(snapshot.of(space: work).places.isEmpty)
+    }
+
     @Test func aTapOnAWidgetSetToASpaceShowsIt() async throws {
         let app = await signedIn(twoInboxes())
         let work = try #require(await app.addSpace(name: "Work", icon: nil, color: nil, moving: ["i1"], shows: false))

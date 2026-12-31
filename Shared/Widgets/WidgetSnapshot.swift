@@ -4,6 +4,7 @@ import Foundation
 /// (`AppModel+Widgets`): a widget opens no engine and asks no server. Kept in the shared
 /// Keychain, as `PushSnapshot` is, as it names people and subjects: never in a file.
 nonisolated struct WidgetSnapshot: Codable, Equatable, Sendable {
+    /// An account; or a Space, where a widget lists those (`places`).
     nonisolated struct Account: Codable, Equatable, Sendable, Identifiable {
         let id: String
         /// As the app's lists have it, for VoiceOver.
@@ -18,11 +19,16 @@ nonisolated struct WidgetSnapshot: Codable, Equatable, Sendable {
         var space: String?
         /// In a Space muted or kept off the badge: only a widget set to that Space shows it.
         var isAside = false
+        /// A Space's, by the name the engine keeps; nil for its letter.
+        var icon: String?
     }
 
     nonisolated struct Space: Codable, Equatable, Sendable, Identifiable {
         let id: String
         let name: String
+        let icon: String?
+        /// `#rrggbb`; nil for the accent.
+        let color: String?
     }
 
     nonisolated struct Conversation: Codable, Equatable, Sendable, Identifiable {
@@ -97,6 +103,20 @@ nonisolated struct WidgetSnapshot: Codable, Equatable, Sendable {
         part.conversations = conversations.filter { kept.contains($0.id.account) }
         if space != nil { part.unread = part.accounts.reduce(0) { $0 + $1.unread } }
         return part
+    }
+
+    /// The Spaces of the accounts here, in the app's order, each with the unread mail of its own;
+    /// none unless there are two to tell apart.
+    var places: [Account] {
+        let listed = spaces.compactMap { space -> Account? in
+            let own = accounts.filter { $0.space == space.id }
+            guard !own.isEmpty else { return nil }
+            return Account(
+                id: space.id, name: space.name, short: space.name, letter: space.name.first.map { $0.uppercased() } ?? "",
+                unread: own.reduce(0) { $0 + $1.unread }, color: space.color, icon: space.icon
+            )
+        }
+        return listed.count > 1 ? listed : []
     }
 
     /// Its own service, apart from what push keeps.

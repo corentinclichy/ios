@@ -12,12 +12,12 @@ struct SnapshotProvider<Options: WidgetOptions>: AppIntentTimelineProvider {
     /// The gallery shows made-up mail: looking at it never has iOS keep a picture of the user's.
     func snapshot(for options: Options, in context: Context) async -> SnapshotEntry {
         if context.isPreview { return placeholder(in: context) }
-        return SnapshotEntry.timeline(space: options.space?.id, isTogether: options.isTogether, followsSun: false)[0]
+        return SnapshotEntry.timeline(space: options.space?.id, order: options.order, followsSun: false)[0]
     }
 
     func timeline(for options: Options, in context: Context) async -> Timeline<SnapshotEntry> {
         Timeline(
-            entries: SnapshotEntry.timeline(space: options.space?.id, isTogether: options.isTogether, followsSun: followsSun),
+            entries: SnapshotEntry.timeline(space: options.space?.id, order: options.order, followsSun: followsSun),
             policy: followsSun ? .atEnd : .never
         )
     }

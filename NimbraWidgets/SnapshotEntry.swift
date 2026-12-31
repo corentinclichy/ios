@@ -9,17 +9,22 @@ nonisolated struct SnapshotEntry: TimelineEntry {
     var undo: WidgetSnapshot.Held?
     /// The Space it is set to; nil for every account.
     var space: WidgetSnapshot.Space?
+    /// The Spaces its mail is laid out by; none to go by account.
+    var places: [WidgetSnapshot.Account] = []
     var isTogether = false
 
     /// What the app wrote last, from now on, worked out at once: iOS goes from one entry to the
     /// next by itself, and only counts drawing it all again.
-    static func timeline(space: String?, isTogether: Bool, followsSun: Bool, now: Date = .now, calendar: Calendar = .current) -> [SnapshotEntry] {
+    static func timeline(space: String?, order: WidgetOrder, followsSun: Bool, now: Date = .now, calendar: Calendar = .current) -> [SnapshotEntry] {
         guard let kept = WidgetSnapshot.load(from: KeychainItems(service: WidgetSnapshot.service)) else {
             return [SnapshotEntry(date: now, snapshot: nil)]
         }
         let shown = kept.shown.of(space: space)
         func entry(_ date: Date, undo: WidgetSnapshot.Held? = nil) -> SnapshotEntry {
-            SnapshotEntry(date: date, snapshot: shown, undo: undo, space: kept.spaces.first { $0.id == space }, isTogether: isTogether)
+            SnapshotEntry(
+                date: date, snapshot: shown, undo: undo, space: kept.spaces.first { $0.id == space },
+                places: order == .spaces ? shown.places : [], isTogether: order == .together
+            )
         }
         if followsSun {
             // The sun moves on, until midnight.

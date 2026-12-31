@@ -1,7 +1,7 @@
 import Foundation
 
 /// How a large Inbox widget lays out the mail of several accounts: each conversation under its
-/// account, and the accounts it has no room for, counted below. As the Mac's (`arranged`).
+/// Space or its account, and those it has no room for, counted below. As the Mac's (`arranged`).
 nonisolated struct WidgetGroups: Equatable, Sendable {
     nonisolated struct Group: Equatable, Sendable {
         let account: WidgetSnapshot.Account
@@ -12,22 +12,31 @@ nonisolated struct WidgetGroups: Equatable, Sendable {
     /// Those with unread mail and no conversation above.
     var rest: [WidgetSnapshot.Account] = []
 
-    /// The most accounts with conversations under each.
+    /// The most Spaces or accounts with conversations under each.
     static let most = 3
 
-    /// Nothing with one account: there is none to tell it from.
-    init(_ snapshot: WidgetSnapshot, room: Int) {
-        guard snapshot.accounts.count > 1 else { return }
-        let ordered = snapshot.accounts.sorted {
-            let (first, second) = (snapshot.newest[$0.id] ?? .distantPast, snapshot.newest[$1.id] ?? .distantPast)
+    /// Under `places`, the snapshot's Spaces, else under its accounts. Nothing with one account:
+    /// there is none to tell it from.
+    init(_ snapshot: WidgetSnapshot, places: [WidgetSnapshot.Account] = [], room: Int) {
+        let headings = places.isEmpty ? snapshot.accounts : places
+        guard headings.count > 1 else { return }
+        // Each account's heading.
+        let under = Dictionary(snapshot.accounts.map { ($0.id, places.isEmpty ? $0.id : $0.space ?? "") }) { first, _ in first }
+        var newest: [String: Date] = [:]
+        for (account, date) in snapshot.newest {
+            guard let heading = under[account] else { continue }
+            newest[heading] = max(date, newest[heading] ?? .distantPast)
+        }
+        let ordered = headings.sorted {
+            let (first, second) = (newest[$0.id] ?? .distantPast, newest[$1.id] ?? .distantPast)
             return first == second ? $0.id < $1.id : first > second
         }
         let inboxes = ordered
-            .map { account in (account, snapshot.conversations.filter { $0.id.account == account.id }) }
+            .map { account in (account, snapshot.conversations.filter { under[$0.id.account] == account.id }) }
             .filter { !$0.1.isEmpty }
             .prefix(Self.most)
         let listed = Set(inboxes.map(\.0.id))
-        rest = snapshot.accounts.filter { $0.unread > 0 && !listed.contains($0.id) }
+        rest = headings.filter { $0.unread > 0 && !listed.contains($0.id) }
 
         // One each, then another each, for as long as there is room. The accounts named below
         // take the place of one.

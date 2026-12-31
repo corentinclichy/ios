@@ -25,8 +25,8 @@ struct UnreadWidget: Widget {
 
 struct AccountsWidget: Widget {
     var body: some WidgetConfiguration {
-        AppIntentConfiguration(kind: "accounts", intent: SpaceOptions.self, provider: SnapshotProvider()) { entry in
-            WidgetFrame(entry: entry) { AccountsView(snapshot: $0, space: entry.space?.name) }
+        AppIntentConfiguration(kind: "accounts", intent: AccountsOptions.self, provider: SnapshotProvider()) { entry in
+            WidgetFrame(entry: entry) { AccountsView(accounts: entry.places.isEmpty ? $0.accounts : entry.places, isSpaces: !entry.places.isEmpty, space: entry.space?.name) }
         }
         .configurationDisplayName("Accounts")
         .description("The unread mail in each of your accounts.")
@@ -38,7 +38,7 @@ struct InboxWidget: Widget {
     var body: some WidgetConfiguration {
         AppIntentConfiguration(kind: "inbox", intent: InboxOptions.self, provider: SnapshotProvider()) { entry in
             WidgetFrame(entry: entry, sky: entry.snapshot?.conversations.isEmpty == true) {
-                InboxView(snapshot: $0, space: entry.space?.name, held: entry.undo, isTogether: entry.isTogether)
+                InboxView(snapshot: $0, space: entry.space?.name, held: entry.undo, places: entry.places, isTogether: entry.isTogether)
             }
         }
         .configurationDisplayName("Inbox")

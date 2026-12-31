@@ -55,7 +55,7 @@ extension AppModel {
                 space: space(of: account.id)?.id, isAside: space(of: account.id).map { $0.muted || $0.hiddenFromBadge } ?? false
             )
         }
-        snapshot.spaces = spaces.map { WidgetSnapshot.Space(id: $0.id, name: $0.name) }
+        snapshot.spaces = spaces.map { WidgetSnapshot.Space(id: $0.id, name: $0.name, icon: $0.icon, color: $0.color) }
         snapshot.unread = kept.badge ?? snapshot.accounts.reduce(0) { $0 + ($1.isAside ? 0 : $1.unread) }
         snapshot.conversations = rows.sorted { $0.date > $1.date }
         snapshot.newest = before?.newest.filter { ids.contains($0.key) } ?? [:]
