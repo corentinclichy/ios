@@ -1,16 +1,16 @@
 import SwiftUI
 
-/// The kit's Account Row in Settings: the photo (28), name and address, its colour's dot,
-/// and the chevron, opening its page. Signed out, it is in amber and says so, with Sign in
-/// again beside it.
+/// The kit's Account Row in Settings: the photo (28), name and address, opening its page.
+/// Signed out, it says so, with Sign in again beside it: the card around it is in amber there.
 /// The account new messages come from is set in Composing, as on the Mac.
 struct SettingsAccountRow: View {
     let account: Account
-    let divider: Bool
+    var divider = false
     var isSigningIn = false
     /// Signs it in again; nil while it is signed in.
     var signIn: (() -> Void)?
     @Environment(AppModel.self) private var app
+    @Environment(\.openSettingsPage) private var open
     @Environment(\.dynamicTypeSize) private var dynamicTypeSize
 
     var body: some View {
@@ -18,11 +18,10 @@ struct SettingsAccountRow: View {
         let layout = dynamicTypeSize.isAccessibilitySize
             ? AnyLayout(VStackLayout(alignment: .leading, spacing: 0)) : AnyLayout(HStackLayout(spacing: 0))
         layout {
-            NavigationLink(value: SettingsRoute.account(account.id)) { row }
+            Button { open?(.account(account.id)) } label: { row }
                 .buttonStyle(.plain)
             if let signIn { signInButton(signIn) }
         }
-        .background(signIn == nil ? Color.clear : Color.accentAmber.opacity(0.14))
         .overlay(alignment: .top) {
             if divider { Divider().overlay(Color.borderSubtle) }
         }
@@ -48,9 +47,7 @@ struct SettingsAccountRow: View {
             .lineLimit(1)
             .frame(maxWidth: .infinity, alignment: .leading)
             if signIn == nil {
-                AccountColorDot(account: account)
                 if account.isOff { ListRowValue(Text("Off")) }
-                ListRowChevron()
             }
         }
         .padding(.leading, 16)

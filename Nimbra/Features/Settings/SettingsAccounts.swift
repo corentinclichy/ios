@@ -1,63 +1,67 @@
-import AuthenticationServices
 import SwiftUI
 
-/// Settings' accounts: Add beside the title, a row for each, and their Spaces and order.
+/// The accounts on Settings' first page: one row to all of them and their Spaces, however many
+/// there are, then the ones signed out, to sign in again from here.
 struct SettingsAccounts: View {
     @Environment(AppModel.self) private var app
-    @Environment(\.webAuthenticationSession) private var webAuthenticationSession
-    /// The account whose password is asked for.
-    @State private var asking: Account?
-    /// The account whose provider's page is up.
-    @State private var signingIn: Account.ID?
+
+    /// The pictures the row shows.
+    private static let firstFew = 3
 
     var body: some View {
-        HStack(alignment: .lastTextBaseline) {
-            SectionHeader("ACCOUNTS")
-            Button(action: app.addAccountFromSettings) {
-                HStack(spacing: 5) {
-                    Icon(.plus, size: 16)
-                    Text("Add").nimbraText(.subheadMedium)
-                }
-                .foregroundStyle(Color.accent)
-                // 44 pt to the finger, without a taller title.
-                .padding(.vertical, 12)
-                .padding(.leading, 12)
-                .contentShape(.rect)
-            }
-            .buttonStyle(.plain)
-            .padding(.vertical, -12)
-            .padding(.trailing, 4)
-            .accessibilityLabel(Text("Add account"))
-        }
-        GroupCard {
-            ForEach(Array(app.allAccounts.enumerated()), id: \.element.id) { index, account in
-                SettingsAccountRow(
-                    account: account, divider: index > 0, isSigningIn: signingIn == account.id,
-                    signIn: app.needsSignIn(account) ? { signIn(account) } : nil
-                )
-            }
-            NavigationLink(value: SettingsRoute.spaces) {
-                ListRow(SpacesSettingsView.title(orders: app.allAccounts.count > 1), icon: .layers, divider: !app.allAccounts.isEmpty, iconSlot: 28) {
-                    if app.hasSpaces { ListRowValue(Text(app.spaces.count, format: .number)) }
-                    ListRowChevron()
+        AccountSignIn { signingIn, signIn in
+            GroupCard {
+                NavigationLink(value: SettingsRoute.accounts) { row }
+                    .buttonStyle(.plain)
+                ForEach(app.allAccounts.filter(app.needsSignIn)) { account in
+                    SettingsAccountRow(account: account, divider: true, isSigningIn: signingIn == account.id) { signIn(account) }
+                        .background(Color.accentAmber.opacity(0.14))
                 }
             }
-            .buttonStyle(.plain)
+            .animation(.smooth, value: app.signedOut)
         }
-        .animation(.smooth, value: app.signedOut)
-        .sheet(item: $asking) { ReconnectSignInSheet(account: $0) }
     }
 
-    /// As the account's own page signs it in again: its provider's page, or its password.
-    private func signIn(_ account: Account) {
-        guard let provider = account.provider else {
-            asking = account
-            return
+    private var row: some View {
+        HStack(spacing: 12) {
+            pictures
+            VStack(alignment: .leading, spacing: 0) {
+                AccountsSettingsView.title(accounts: app.allAccounts.count, hasSpaces: app.hasSpaces)
+                    .nimbraText(.body)
+                    .foregroundStyle(Color.textPrimary)
+                Text(verbatim: summary)
+                    .nimbraText(.footnote)
+                    .foregroundStyle(Color.textTertiary)
+            }
+            .frame(maxWidth: .infinity, alignment: .leading)
+            ListRowChevron()
         }
-        signingIn = account.id
-        Task {
-            await app.signIn(with: provider, again: account.id, authenticate: webAuthenticationSession.authenticator)
-            signingIn = nil
+        .padding(.horizontal, 16)
+        .padding(.vertical, 12)
+        .contentShape(.rect)
+        .accessibilityElement(children: .combine)
+    }
+
+    /// The first accounts' pictures, each over the next.
+    private var pictures: some View {
+        HStack(spacing: -10) {
+            ForEach(Array(app.allAccounts.prefix(Self.firstFew).enumerated()), id: \.element.id) { index, account in
+                AccountAvatar(account: account, size: 28)
+                    .padding(2)
+                    .background(Color.surfaceRaised, in: .circle)
+                    .zIndex(Double(-index))
+            }
         }
+        .padding(-2)
+        .accessibilityHidden(true)
+    }
+
+    /// The address of the only account, or how many there are, and how many Spaces.
+    private var summary: String {
+        let accounts = app.allAccounts
+        if accounts.count == 1, !app.hasSpaces { return accounts[0].email }
+        let count = String(localized: "\(accounts.count) accounts", comment: "Settings › Spaces: how many accounts a Space has.")
+        guard app.hasSpaces else { return count }
+        return count + " · " + String(localized: "\(app.spaces.count) Spaces", comment: "Settings: under Accounts and Spaces, how many Spaces there are.")
     }
 }

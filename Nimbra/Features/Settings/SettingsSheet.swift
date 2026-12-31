@@ -17,10 +17,11 @@ struct SettingsSheet: View {
                 }
         }
         .environment(\.closeSettings, dismiss)
+        .environment(\.openSettingsPage, OpenSettingsPage(path: $path))
         .presentationBackground(Color.surfaceRaised)
         .presentationDragIndicator(.visible)
-        // The window's toast is behind this sheet: what its filters say (Filter deleted, with
-        // its Undo) shows here instead.
+        // The window's toast is behind this sheet: what its own pages say (Filter deleted, an
+        // account moved, with their Undo) shows here instead.
         .overlay(alignment: .bottom) {
             if let toast = app.settingsToast {
                 ToastView(toast: toast) { action in Task { await app.run(action) } }
@@ -65,7 +66,6 @@ struct SettingsPage: View {
     var body: some View {
         switch route {
         case .account(let id): AccountSettingsView(accountID: id)
-        case .accountOrder: AccountOrderView()
         case .signature(let account, let id): SignatureEditorView(accountID: account, signatureID: id)
         case .addresses(let id): AddressesView(accountID: id)
         case .newAddress(let id): NewAddressView(accountID: id)
@@ -82,7 +82,8 @@ struct SettingsPage: View {
         case .key(let fingerprint): KeyView(fingerprint: fingerprint)
         case .importPublicKey: ImportKeyView(kind: .publicKeys)
         case .notifications: NotificationSettingsView()
-        case .spaces: SpacesSettingsView()
+        case .accounts: AccountsSettingsView()
+        case .space(let id): SpaceSettingsView(spaceID: id)
         case .lists: ListSettingsView()
         case .reading: ReadingSettingsView()
         case .composing: ComposingSettingsView()
