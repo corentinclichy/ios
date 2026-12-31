@@ -122,6 +122,7 @@ What changes in the iOS app. The format follows [Keep a Changelog](https://keepa
 - **A warning before your password goes to another organization.** When the mail server listed for an address belongs to someone else, Nimbra names it and asks before sending your password there (core 0.1.118).
 
 ### Fixed
+- **Search shows it can be pulled down.** Search, and the Addresses and New signature sheets opened from Compose, now have the small handle at the top that the other sheets have. Thanks, [corentinclichy](https://github.com/corentinclichy).
 - **Senders' logos show whole.** A logo with its name written under it had its ends cut off by the round picture: it is now a little smaller, with all of it in. And some senders' gray logos no longer show as an empty white circle. Thanks, [corentinclichy](https://github.com/corentinclichy).
 - **A reply is ready to type in.** Reply and Reply all open with the cursor in the message and the keyboard up, without another tap. Thanks, [corentinclichy](https://github.com/corentinclichy).
 - **A tap anywhere in the message starts writing.** Only its first line took the tap; the empty space under it, and under the signature, did nothing. It now puts the cursor at the end of what is written. Thanks, [corentinclichy](https://github.com/corentinclichy).
