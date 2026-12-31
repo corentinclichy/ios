@@ -15,11 +15,11 @@ nonisolated struct WidgetGroups: Equatable, Sendable {
     /// The most Spaces or accounts with conversations under each.
     static let most = 3
 
-    /// Under `places`, the snapshot's Spaces, else under its accounts. Nothing with one account:
-    /// there is none to tell it from.
+    /// Under `places`, the snapshot's Spaces, else under its accounts. Nothing with one account
+    /// and no Space: there is none to tell it from.
     init(_ snapshot: WidgetSnapshot, places: [WidgetSnapshot.Account] = [], room: Int) {
         let headings = places.isEmpty ? snapshot.accounts : places
-        guard headings.count > 1 else { return }
+        guard headings.count > 1 || !places.isEmpty else { return }
         // Each account's heading.
         let under = Dictionary(snapshot.accounts.map { ($0.id, places.isEmpty ? $0.id : $0.space ?? "") }) { first, _ in first }
         var newest: [String: Date] = [:]

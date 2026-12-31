@@ -20,10 +20,11 @@ nonisolated struct SnapshotEntry: TimelineEntry {
             return [SnapshotEntry(date: now, snapshot: nil)]
         }
         let shown = kept.shown.of(space: space)
+        let set = kept.spaces.first { $0.id == space }
         func entry(_ date: Date, undo: WidgetSnapshot.Held? = nil) -> SnapshotEntry {
             SnapshotEntry(
-                date: date, snapshot: shown, undo: undo, space: kept.spaces.first { $0.id == space },
-                places: order == .spaces ? shown.places : [], isTogether: order == .together
+                date: date, snapshot: shown, undo: undo, space: set,
+                places: order == .spaces && set == nil ? shown.places : [], isTogether: order == .together
             )
         }
         if followsSun {

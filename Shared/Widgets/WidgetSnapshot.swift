@@ -105,10 +105,9 @@ nonisolated struct WidgetSnapshot: Codable, Equatable, Sendable {
         return part
     }
 
-    /// The Spaces of the accounts here, in the app's order, each with the unread mail of its own;
-    /// none unless there are two to tell apart.
+    /// The Spaces of the accounts here, in the app's order, each with the unread mail of its own.
     var places: [Account] {
-        let listed = spaces.compactMap { space -> Account? in
+        spaces.compactMap { space -> Account? in
             let own = accounts.filter { $0.space == space.id }
             guard !own.isEmpty else { return nil }
             return Account(
@@ -116,7 +115,6 @@ nonisolated struct WidgetSnapshot: Codable, Equatable, Sendable {
                 unread: own.reduce(0) { $0 + $1.unread }, color: space.color, icon: space.icon
             )
         }
-        return listed.count > 1 ? listed : []
     }
 
     /// Its own service, apart from what push keeps.

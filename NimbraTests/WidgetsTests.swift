@@ -104,8 +104,12 @@ struct WidgetsTests {
         let groups = WidgetGroups(snapshot, places: snapshot.places, room: 6).groups
         #expect(groups.map { $0.conversations.map(\.id.thread) } == [["a", "c"], ["b"]])
         #expect(groups.last?.account.id == work)
-        // Within one Space, there is nothing to tell apart.
-        #expect(snapshot.of(space: work).places.isEmpty)
+        // The other Space muted, the one left still has its name.
+        await app.muteSpace(work, muted: true)
+        await app.updateWidgets()
+        let left = try #require(app.widgetStore.snapshot).of(space: nil)
+        #expect(left.places.count == 1)
+        #expect(WidgetGroups(left, places: left.places, room: 6).groups.map(\.conversations.count) == [2])
     }
 
     @Test func aTapOnAWidgetSetToASpaceShowsIt() async throws {
