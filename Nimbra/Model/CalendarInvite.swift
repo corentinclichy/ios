@@ -12,6 +12,12 @@ nonisolated struct CalendarInvite: Equatable, Sendable {
     var location: String?
     var notes: String?
     var url: URL?
+    /// The same in every calendar the event is in.
+    var uid = ""
+    /// The time of a repeating event it is about alone (`RECURRENCE-ID`).
+    var recurrence: Date?
+    /// It asks for an answer (`METHOD:REQUEST`), rather than give someone's or call it off.
+    var asks = false
 
     /// Whether a file is a calendar invitation, by its type or its name.
     static func isInvite(name: String, mime: String) -> Bool {
@@ -24,12 +30,14 @@ nonisolated struct CalendarInvite: Equatable, Sendable {
     static func parse(_ text: String) -> CalendarInvite? {
         var properties: [(name: String, params: [String: String], value: String)] = []
         var inEvent = false
+        var asks = false
         // A component inside the event (an alarm) is not the event's.
         var nested = 0
         for line in unfolded(text) {
             let upper = line.uppercased()
             if !inEvent {
                 inEvent = upper == "BEGIN:VEVENT"
+                if upper == "METHOD:REQUEST" { asks = true }
                 continue
             }
             if upper.hasPrefix("BEGIN:") {
@@ -66,7 +74,10 @@ nonisolated struct CalendarInvite: Equatable, Sendable {
             notes: text("DESCRIPTION"),
             url: first("URL").flatMap { URL(string: $0.value.trimmingCharacters(in: .whitespaces)) }.flatMap { url in
                 ["http", "https"].contains(url.scheme?.lowercased() ?? "") ? url : nil
-            }
+            },
+            uid: text("UID") ?? "",
+            recurrence: first("RECURRENCE-ID").flatMap { date($0.value, params: $0.params)?.date },
+            asks: asks && first("STATUS")?.value.uppercased() != "CANCELLED"
         )
     }
 

@@ -130,6 +130,8 @@ struct NimbraApp: App {
         Task {
             await app.enteredBackground()
             await app.flush()
+            // Changes to the calendar still in their undo time go now: iOS may not come back.
+            await app.sendCalendarChanges()
             // Last, as it waits for the server; what it saved is then written too.
             await app.saveOpenMessage()
             await app.flush()
