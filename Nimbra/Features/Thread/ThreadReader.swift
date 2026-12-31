@@ -50,7 +50,8 @@ struct ThreadReader: View {
     private var listed: [MailThread.ID] {
         switch source {
         case .list(let list): app.readingOrder(in: list)
-        case .search: app.searchResults.map(\.id)
+        // Search draws its results from the bottom up, the newest nearest the field.
+        case .search: app.searchResults.reversed().map(\.id)
         case nil: []
         }
     }
