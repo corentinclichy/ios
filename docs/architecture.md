@@ -100,7 +100,9 @@ The strip folds to one line as the list scrolls (`CategoryStripBar`) and scrolls
 **The phone's bar.** `MainTabView` hides the system's tab bar and draws its own over the pages, as that one cannot fold
 into an icon: `PhoneTabBar` is its state, `PhoneTabBarView` draws it, and `TabBarGeometry`, `SpaceRow`, `SpaceRowScroll`
 and `SpaceSlide` are its layout, scrolling and gestures without any UI (`Nimbra/App/TabBar/`). A page under it ends its
-list with `clearsTabBar()`; a page that takes its place says `slidesTabBarAway()`. `DuoSplitView` keeps the system's.
+list with `clearsTabBar()`; a page that takes its place says `slidesTabBarAway()`. `DuoSplitView` keeps the system's. On the iPhone
+(`barNamesFolder`) its pill is `FolderTabs`, the button named after the folder open, and `FolderPanel` the folders that
+rise out of it (`AppModel+BarFolders` lists them); the upright Duo keeps the tabs.
 
 **Accounts turned off.** `allAccounts` is every account, as Settings lists them; `accounts` leaves out the ones turned
 off, whose every call that opens them the engine refuses. Anything that asks the engine for mail goes over `accounts` (or
