@@ -5,6 +5,7 @@ import WidgetKit
 /// one, there under their accounts unless it is set to mix them.
 struct InboxView: View {
     let snapshot: WidgetSnapshot
+    let space: String?
     /// The conversation just done, while Undo is offered.
     let held: WidgetSnapshot.Held?
     let isTogether: Bool
@@ -30,6 +31,7 @@ struct InboxView: View {
             Text(verbatim: "Inbox Zero.")
                 .font(.nimbra(17, bold: true))
                 .foregroundStyle(Ink.onSky)
+            if let space { SpaceName(name: space) }
             if let held { UndoLine(held: held, said: Ink.onSkySecond, button: Ink.onSky) }
         }
         .frame(maxWidth: .infinity, alignment: .leading)
@@ -122,7 +124,7 @@ struct InboxView: View {
     private var list: some View {
         VStack(alignment: .leading, spacing: 0) {
             HStack {
-                WidgetHeading(title: "Inbox")
+                WidgetHeading(title: "Inbox", space: space)
                 Spacer()
                 if let held {
                     UndoLine(held: held, said: Ink.second, button: Ink.accent).padding(.trailing, -5)

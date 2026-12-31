@@ -7,27 +7,28 @@ nonisolated struct SnapshotEntry: TimelineEntry {
     let snapshot: WidgetSnapshot?
     /// The conversation just done, while Undo is offered.
     var undo: WidgetSnapshot.Held?
+    /// The Space it is set to; nil for every account.
+    var space: WidgetSnapshot.Space?
     var isTogether = false
 
     /// What the app wrote last, from now on, worked out at once: iOS goes from one entry to the
     /// next by itself, and only counts drawing it all again.
-    static func timeline(followsSun: Bool, now: Date = .now, calendar: Calendar = .current) -> [SnapshotEntry] {
+    static func timeline(space: String?, isTogether: Bool, followsSun: Bool, now: Date = .now, calendar: Calendar = .current) -> [SnapshotEntry] {
         guard let kept = WidgetSnapshot.load(from: KeychainItems(service: WidgetSnapshot.service)) else {
             return [SnapshotEntry(date: now, snapshot: nil)]
         }
-        let shown = kept.shown
+        let shown = kept.shown.of(space: space)
+        func entry(_ date: Date, undo: WidgetSnapshot.Held? = nil) -> SnapshotEntry {
+            SnapshotEntry(date: date, snapshot: shown, undo: undo, space: kept.spaces.first { $0.id == space }, isTogether: isTogether)
+        }
         if followsSun {
             // The sun moves on, until midnight.
             let midnight = calendar.startOfDay(for: now.addingTimeInterval(24 * 3600))
-            return stride(from: now, to: max(midnight, now.addingTimeInterval(1)), by: 20 * 60).map {
-                SnapshotEntry(date: $0, snapshot: shown)
-            }
+            return stride(from: now, to: max(midnight, now.addingTimeInterval(1)), by: 20 * 60).map { entry($0) }
         }
-        let ends = kept.held.map { $0.since.addingTimeInterval(WidgetSnapshot.Held.undoLasts) }
-        guard let ends, ends > now else { return [SnapshotEntry(date: now, snapshot: shown)] }
-        return [
-            SnapshotEntry(date: now, snapshot: shown, undo: kept.held),
-            SnapshotEntry(date: ends, snapshot: shown),
-        ]
+        // Undo is where the conversation was.
+        guard let held = kept.held, shown.accounts.contains(where: { $0.id == held.id.account }) else { return [entry(now)] }
+        let ends = held.since.addingTimeInterval(WidgetSnapshot.Held.undoLasts)
+        return ends > now ? [entry(now, undo: held), entry(ends)] : [entry(now)]
     }
 }

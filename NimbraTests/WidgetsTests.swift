@@ -67,6 +67,41 @@ struct WidgetsTests {
         #expect(app.widgetStore.snapshot?.accounts.map(\.id) == ["g1"])
     }
 
+    @Test func aWidgetSetToASpaceShowsOnlyIts() async throws {
+        let app = await signedIn(twoInboxes())
+        let work = try #require(await app.addSpace(name: "Work", icon: nil, color: nil, moving: ["i1"], shows: false))
+        await app.updateWidgets()
+        let snapshot = try #require(app.widgetStore.snapshot)
+        #expect(snapshot.spaces.map(\.name).contains("Work"))
+        #expect(snapshot.of(space: work).conversations.map(\.id.thread) == ["b"])
+        #expect(snapshot.of(space: work).unread == 1)
+        #expect(snapshot.of(space: nil).conversations.count == 3)
+        #expect(snapshot.of(space: "deleted").conversations.count == 3)
+    }
+
+    @Test func aMutedSpaceShowsOnlyWhereItWasChosen() async throws {
+        let app = await signedIn(twoInboxes())
+        let work = try #require(await app.addSpace(name: "Work", icon: nil, color: nil, moving: ["i1"], shows: false))
+        await app.muteSpace(work, muted: true)
+        await app.updateWidgets()
+        let snapshot = try #require(app.widgetStore.snapshot)
+        #expect(snapshot.of(space: nil).conversations.map(\.id.thread) == ["a", "c"])
+        #expect(snapshot.of(space: work).conversations.map(\.id.thread) == ["b"])
+        // Its mail was not in the number of every account.
+        let left = snapshot.without(id("i1", "b"), isUnread: true)
+        #expect(left.unread == snapshot.unread)
+        #expect(left.of(space: work).unread == 0)
+    }
+
+    @Test func aTapOnAWidgetSetToASpaceShowsIt() async throws {
+        let app = await signedIn(twoInboxes())
+        let work = try #require(await app.addSpace(name: "Work", icon: nil, color: nil, moving: ["i1"], shows: false))
+        #expect(app.activeSpace != work)
+        app.openNimbraLink(WidgetLink.space(work).url)
+        await app.openingLink?.value
+        #expect(app.activeSpace == work)
+    }
+
     @Test func mailThatMayBeDecryptedShowsOnlyWhoWroteIt() async {
         let engine = twoInboxes()
         engine.state.withLock { state in
@@ -155,7 +190,7 @@ struct WidgetsTests {
 
     @Test func linksReadBack() throws {
         let links: [WidgetLink] = [
-            .inbox, .account("g1"), .conversation(id("g1", "a+b/c =&"), replies: false), .conversation(id("g1", "a"), replies: true),
+            .inbox, .space("s 1&"), .account("g1"), .conversation(id("g1", "a+b/c =&"), replies: false), .conversation(id("g1", "a"), replies: true),
         ]
         for link in links { #expect(WidgetLink(link.url) == link) }
         #expect(WidgetLink.conversation(id("g1", "a"), replies: true).url.absoluteString == "nimbra://inbox/g1?thread=a&reply")

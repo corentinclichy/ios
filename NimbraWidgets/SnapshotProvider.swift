@@ -1,7 +1,8 @@
 import WidgetKit
 
-/// The entries of a widget: the app has it drawn again when what it shows changes.
-nonisolated struct SnapshotProvider: TimelineProvider {
+/// The entries of a widget, with what is chosen on it: the app has it drawn again when what it
+/// shows changes.
+struct SnapshotProvider<Options: WidgetOptions>: AppIntentTimelineProvider {
     var followsSun = false
 
     func placeholder(in context: Context) -> SnapshotEntry {
@@ -9,32 +10,15 @@ nonisolated struct SnapshotProvider: TimelineProvider {
     }
 
     /// The gallery shows made-up mail: looking at it never has iOS keep a picture of the user's.
-    func getSnapshot(in context: Context, completion: @escaping (SnapshotEntry) -> Void) {
-        completion(context.isPreview ? placeholder(in: context) : SnapshotEntry.timeline(followsSun: false)[0])
+    func snapshot(for options: Options, in context: Context) async -> SnapshotEntry {
+        if context.isPreview { return placeholder(in: context) }
+        return SnapshotEntry.timeline(space: options.space?.id, isTogether: options.isTogether, followsSun: false)[0]
     }
 
-    func getTimeline(in context: Context, completion: @escaping (Timeline<SnapshotEntry>) -> Void) {
-        completion(Timeline(entries: SnapshotEntry.timeline(followsSun: followsSun), policy: followsSun ? .atEnd : .never))
-    }
-}
-
-/// The same, for the Inbox widget and its choice.
-nonisolated struct InboxProvider: AppIntentTimelineProvider {
-    func placeholder(in context: Context) -> SnapshotEntry {
-        SnapshotEntry(date: .now, snapshot: .madeUp)
-    }
-
-    func snapshot(for options: InboxOptions, in context: Context) async -> SnapshotEntry {
-        chosen(options, context.isPreview ? placeholder(in: context) : SnapshotEntry.timeline(followsSun: false)[0])
-    }
-
-    func timeline(for options: InboxOptions, in context: Context) async -> Timeline<SnapshotEntry> {
-        Timeline(entries: SnapshotEntry.timeline(followsSun: false).map { chosen(options, $0) }, policy: .never)
-    }
-
-    private func chosen(_ options: InboxOptions, _ entry: SnapshotEntry) -> SnapshotEntry {
-        var entry = entry
-        entry.isTogether = options.order == .together
-        return entry
+    func timeline(for options: Options, in context: Context) async -> Timeline<SnapshotEntry> {
+        Timeline(
+            entries: SnapshotEntry.timeline(space: options.space?.id, isTogether: options.isTogether, followsSun: followsSun),
+            policy: followsSun ? .atEnd : .never
+        )
     }
 }

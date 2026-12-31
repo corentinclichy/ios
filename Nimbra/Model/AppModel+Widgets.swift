@@ -4,7 +4,7 @@ import NimbraCore
 /// The Home Screen widgets, as the Mac's: unread mail, the accounts, and the newest mail of
 /// every inbox. The app writes what they show (`WidgetSnapshot`) each time the badge is set
 /// again, and as it leaves the screen; they never run the engine. Like the badge, they leave
-/// out muted accounts and those of a Space kept off it.
+/// out muted accounts, and those of a Space kept off it unless they are set to that Space.
 extension AppModel {
     /// The most conversations kept of each account: a large widget's, and the next one.
     nonisolated private static let widgetRows = 7
@@ -22,7 +22,7 @@ extension AppModel {
         widgetRevision += 1
         let revision = widgetRevision
         let counted = accounts.filter { account in
-            !isQuiet(account.id) && space(of: account.id)?.hiddenFromBadge != true && !signedOut.contains(account.id)
+            notifies(account.id) && !account.isOff && !signedOut.contains(account.id)
         }
         let ids = counted.map(\.id)
         guard let kept = await engine(work: { WidgetMail(engine: $0, accounts: ids, most: Self.widgetRows) }), revision == widgetRevision else { return }
@@ -51,10 +51,12 @@ extension AppModel {
         snapshot.accounts = zip(counted, names).map { account, name in
             WidgetSnapshot.Account(
                 id: account.id, name: distinctName(account), short: name.short, letter: name.letter,
-                unread: kept.unread[account.id] ?? 0, color: accountStripe(account.id)
+                unread: kept.unread[account.id] ?? 0, color: accountStripe(account.id),
+                space: space(of: account.id)?.id, isAside: space(of: account.id).map { $0.muted || $0.hiddenFromBadge } ?? false
             )
         }
-        snapshot.unread = kept.badge ?? snapshot.accounts.reduce(0) { $0 + $1.unread }
+        snapshot.spaces = spaces.map { WidgetSnapshot.Space(id: $0.id, name: $0.name) }
+        snapshot.unread = kept.badge ?? snapshot.accounts.reduce(0) { $0 + ($1.isAside ? 0 : $1.unread) }
         snapshot.conversations = rows.sorted { $0.date > $1.date }
         snapshot.newest = before?.newest.filter { ids.contains($0.key) } ?? [:]
         for row in rows { snapshot.newest[row.id.account] = max(row.date, snapshot.newest[row.id.account] ?? .distantPast) }
@@ -189,6 +191,12 @@ extension AppModel {
         openingLink = Task {
             switch link {
             case .inbox: break
+            case .space(let id):
+                guard hasSpaces, spaces.contains(where: { $0.id == id }) else { return }
+                await switchSpace(id)
+                guard !Task.isCancelled else { return }
+                isSearching = false
+                showsSettings = false
             case .account(let id):
                 guard accounts.contains(where: { $0.id == id }) else { return }
                 await showSpace(of: id)

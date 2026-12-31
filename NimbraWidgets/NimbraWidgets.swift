@@ -14,19 +14,19 @@ struct NimbraWidgets: WidgetBundle {
 
 struct UnreadWidget: Widget {
     var body: some WidgetConfiguration {
-        StaticConfiguration(kind: "unread", provider: SnapshotProvider(followsSun: true)) { entry in
-            WidgetFrame(entry: entry, sky: true) { UnreadView(snapshot: $0, now: entry.date) }
+        AppIntentConfiguration(kind: "unread", intent: SpaceOptions.self, provider: SnapshotProvider(followsSun: true)) { entry in
+            WidgetFrame(entry: entry, sky: true) { UnreadView(snapshot: $0, space: entry.space?.name, now: entry.date) }
         }
         .configurationDisplayName("Unread")
-        .description("How much unread mail you have, in every account.")
+        .description("How much unread mail you have.")
         .supportedFamilies([.systemSmall])
     }
 }
 
 struct AccountsWidget: Widget {
     var body: some WidgetConfiguration {
-        StaticConfiguration(kind: "accounts", provider: SnapshotProvider()) { entry in
-            WidgetFrame(entry: entry) { AccountsView(snapshot: $0) }
+        AppIntentConfiguration(kind: "accounts", intent: SpaceOptions.self, provider: SnapshotProvider()) { entry in
+            WidgetFrame(entry: entry) { AccountsView(snapshot: $0, space: entry.space?.name) }
         }
         .configurationDisplayName("Accounts")
         .description("The unread mail in each of your accounts.")
@@ -36,13 +36,13 @@ struct AccountsWidget: Widget {
 
 struct InboxWidget: Widget {
     var body: some WidgetConfiguration {
-        AppIntentConfiguration(kind: "inbox", intent: InboxOptions.self, provider: InboxProvider()) { entry in
+        AppIntentConfiguration(kind: "inbox", intent: InboxOptions.self, provider: SnapshotProvider()) { entry in
             WidgetFrame(entry: entry, sky: entry.snapshot?.conversations.isEmpty == true) {
-                InboxView(snapshot: $0, held: entry.undo, isTogether: entry.isTogether)
+                InboxView(snapshot: $0, space: entry.space?.name, held: entry.undo, isTogether: entry.isTogether)
             }
         }
         .configurationDisplayName("Inbox")
-        .description("Your newest mail, from every account.")
+        .description("Your newest mail.")
         .supportedFamilies([.systemMedium, .systemLarge])
     }
 }

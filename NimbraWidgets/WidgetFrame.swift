@@ -31,7 +31,7 @@ struct WidgetFrame<Inside: View>: View {
         }
         // A widget's height is iOS's: past this, its lines would not hold in it.
         .dynamicTypeSize(...DynamicTypeSize.xLarge)
-        .widgetURL(WidgetLink.inbox.url)
+        .widgetURL((entry.space.map { .space($0.id) } ?? WidgetLink.inbox).url)
         .containerBackground(for: .widget) {
             if sky, entry.snapshot != nil { WidgetSky() } else { Ink.surface }
         }
@@ -59,11 +59,13 @@ struct Opens<Label: View>: View {
     }
 }
 
+/// What a widget lists, or the Space it is set to.
 struct WidgetHeading: View {
     let title: LocalizedStringKey
+    let space: String?
 
     var body: some View {
-        Text(title)
+        (space.map { Text(verbatim: $0) } ?? Text(title))
             .font(.nimbra(14, bold: true))
             .foregroundStyle(Ink.accent)
             .widgetAccentable()

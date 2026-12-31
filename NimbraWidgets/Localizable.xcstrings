@@ -796,6 +796,155 @@
         }
       }
     },
+    "All accounts" : {
+      "comment" : "Edit Widget › Space: every account, in any Space",
+      "localizations" : {
+        "cs" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Všechny účty"
+          }
+        },
+        "da" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Alle konti"
+          }
+        },
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Alle Konten"
+          }
+        },
+        "el" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Όλοι οι λογαριασμοί"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Todas las cuentas"
+          }
+        },
+        "fi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Kaikki tilit"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Tous les comptes"
+          }
+        },
+        "hu" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Összes fiók"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Tutti gli account"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "すべてのアカウント"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "모든 계정"
+          }
+        },
+        "nb" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Alle kontoer"
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Alle accounts"
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Wszystkie konta"
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Todas as contas"
+          }
+        },
+        "pt-PT" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Todas as contas"
+          }
+        },
+        "ro" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Toate conturile"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Все аккаунты"
+          }
+        },
+        "sq" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Të gjitha llogaritë"
+          }
+        },
+        "sv" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Alla konton"
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Tüm hesaplar"
+          }
+        },
+        "uk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Усі облікові записи"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "所有账户"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "所有帳號"
+          }
+        }
+      }
+    },
     "All together" : {
       "comment" : "Inbox widget, Edit Widget › Conversations: every account mixed, newest first",
       "localizations" : {
@@ -1392,151 +1541,151 @@
         }
       }
     },
-    "How much unread mail you have, in every account." : {
+    "How much unread mail you have." : {
       "comment" : "Unread widget: its line in the widget gallery",
       "localizations" : {
         "cs" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Kolik máš nepřečtené pošty, ve všech účtech."
+            "value" : "Kolik máš nepřečtené pošty."
           }
         },
         "da" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Hvor meget ulæst mail du har, i alle konti."
+            "value" : "Hvor meget ulæst mail du har."
           }
         },
         "de" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Wie viele ungelesene E-Mails du hast, in allen Konten."
+            "value" : "Wie viele ungelesene E-Mails du hast."
           }
         },
         "el" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Πόσα μη αναγνωσμένα μηνύματα έχετε, σε όλους τους λογαριασμούς."
+            "value" : "Πόσα μη αναγνωσμένα μηνύματα έχετε."
           }
         },
         "es" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Cuánto correo sin leer tienes, en todas las cuentas."
+            "value" : "Cuánto correo sin leer tienes."
           }
         },
         "fi" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Lukemattomien viestien määrä kaikissa tileissä."
+            "value" : "Lukemattomien viestien määrä."
           }
         },
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Vos e-mails non lus, tous comptes confondus."
+            "value" : "Le nombre de vos e-mails non lus."
           }
         },
         "hu" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Az olvasatlan levelek száma az összes fiókban."
+            "value" : "Az olvasatlan levelek száma."
           }
         },
         "it" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Quanta posta hai da leggere, in tutti gli account."
+            "value" : "Quanta posta hai da leggere."
           }
         },
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "すべてのアカウントの未読メールの数を表示します。"
+            "value" : "未読メールの数を表示します。"
           }
         },
         "ko" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "모든 계정의 읽지 않은 메일 수를 표시합니다."
+            "value" : "읽지 않은 메일 수를 표시합니다."
           }
         },
         "nb" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Hvor mye ulest e-post du har, i alle kontoer."
+            "value" : "Hvor mye ulest e-post du har."
           }
         },
         "nl" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Hoeveel ongelezen e-mail je hebt, in alle accounts."
+            "value" : "Hoeveel ongelezen e-mail je hebt."
           }
         },
         "pl" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Liczba nieprzeczytanych wiadomości na wszystkich kontach."
+            "value" : "Liczba nieprzeczytanych wiadomości."
           }
         },
         "pt-BR" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Quantos e-mails não lidos você tem, em todas as contas."
+            "value" : "Quantos e-mails não lidos você tem."
           }
         },
         "pt-PT" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Quantos e-mails não lidos tem, em todas as contas."
+            "value" : "Quantos e-mails não lidos tem."
           }
         },
         "ro" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Câte e-mailuri necitite aveți, în toate conturile."
+            "value" : "Câte e-mailuri necitite aveți."
           }
         },
         "ru" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Сколько у вас непрочитанных писем во всех аккаунтах."
+            "value" : "Сколько у вас непрочитанных писем."
           }
         },
         "sq" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Sa mesazhe të palexuara keni, në të gjitha llogaritë."
+            "value" : "Sa mesazhe të palexuara keni."
           }
         },
         "sv" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Hur många olästa mejl du har, i alla konton."
+            "value" : "Hur många olästa mejl du har."
           }
         },
         "tr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Tüm hesaplardaki okunmamış postalarınızın sayısı."
+            "value" : "Okunmamış postalarınızın sayısı."
           }
         },
         "uk" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Скільки у вас непрочитаних листів у всіх облікових записах."
+            "value" : "Скільки у вас непрочитаних листів."
           }
         },
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "所有账户中的未读邮件数量。"
+            "value" : "未读邮件数量。"
           }
         },
         "zh-Hant" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "所有帳號中的未讀郵件數量。"
+            "value" : "未讀郵件數量。"
           }
         }
       }
@@ -2435,6 +2584,155 @@
         }
       }
     },
+    "Space" : {
+      "comment" : "Edit Widget: which Space the widget shows",
+      "localizations" : {
+        "cs" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Prostor"
+          }
+        },
+        "da" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Område"
+          }
+        },
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Bereich"
+          }
+        },
+        "el" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Χώρος"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Espacio"
+          }
+        },
+        "fi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Tila"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Espace"
+          }
+        },
+        "hu" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Tér"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Spazio"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "スペース"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "스페이스"
+          }
+        },
+        "nb" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Område"
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ruimte"
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Przestrzeń"
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Espaço"
+          }
+        },
+        "pt-PT" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Espaço"
+          }
+        },
+        "ro" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Spațiu"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Пространство"
+          }
+        },
+        "sq" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Hapësira"
+          }
+        },
+        "sv" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Område"
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Alan"
+          }
+        },
+        "uk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Простір"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "空间"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "空間"
+          }
+        }
+      }
+    },
     "The unread mail in each of your accounts." : {
       "comment" : "Accounts widget: its line in the widget gallery",
       "localizations" : {
@@ -2882,151 +3180,151 @@
         }
       }
     },
-    "Your newest mail, from every account." : {
+    "Your newest mail." : {
       "comment" : "Inbox widget: its line in the widget gallery",
       "localizations" : {
         "cs" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Tvoje nejnovější pošta ze všech účtů."
+            "value" : "Tvoje nejnovější pošta."
           }
         },
         "da" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Din nyeste mail, fra alle konti."
+            "value" : "Din nyeste mail."
           }
         },
         "de" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Deine neuesten E-Mails, aus allen Konten."
+            "value" : "Deine neuesten E-Mails."
           }
         },
         "el" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Τα πιο πρόσφατα μηνύματά σας, από όλους τους λογαριασμούς."
+            "value" : "Τα πιο πρόσφατα μηνύματά σας."
           }
         },
         "es" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Tu correo más reciente, de todas las cuentas."
+            "value" : "Tu correo más reciente."
           }
         },
         "fi" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Uusimmat viestisi kaikista tileistä."
+            "value" : "Uusimmat viestisi."
           }
         },
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Vos derniers e-mails, tous comptes confondus."
+            "value" : "Vos derniers e-mails."
           }
         },
         "hu" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "A legújabb levelek az összes fiókból."
+            "value" : "A legújabb levelek."
           }
         },
         "it" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "La tua posta più recente, da tutti gli account."
+            "value" : "La tua posta più recente."
           }
         },
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "すべてのアカウントの新着メールを表示します。"
+            "value" : "新着メールを表示します。"
           }
         },
         "ko" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "모든 계정의 최신 메일을 표시합니다."
+            "value" : "최신 메일을 표시합니다."
           }
         },
         "nb" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Den nyeste e-posten din, fra alle kontoer."
+            "value" : "Den nyeste e-posten din."
           }
         },
         "nl" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Je nieuwste e-mail, uit alle accounts."
+            "value" : "Je nieuwste e-mail."
           }
         },
         "pl" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Twoje najnowsze wiadomości ze wszystkich kont."
+            "value" : "Twoje najnowsze wiadomości."
           }
         },
         "pt-BR" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Seus e-mails mais recentes, de todas as contas."
+            "value" : "Seus e-mails mais recentes."
           }
         },
         "pt-PT" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Os seus e-mails mais recentes, de todas as contas."
+            "value" : "Os seus e-mails mais recentes."
           }
         },
         "ro" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Cele mai noi e-mailuri, din toate conturile."
+            "value" : "Cele mai noi e-mailuri."
           }
         },
         "ru" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Ваши последние письма из всех аккаунтов."
+            "value" : "Ваши последние письма."
           }
         },
         "sq" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Mesazhet tuaja më të reja, nga të gjitha llogaritë."
+            "value" : "Mesazhet tuaja më të reja."
           }
         },
         "sv" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Dina senaste mejl, från alla konton."
+            "value" : "Dina senaste mejl."
           }
         },
         "tr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Tüm hesaplardan en yeni postalarınız."
+            "value" : "En yeni postalarınız."
           }
         },
         "uk" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Ваші найновіші листи з усіх облікових записів."
+            "value" : "Ваші найновіші листи."
           }
         },
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "所有账户中的最新邮件。"
+            "value" : "最新邮件。"
           }
         },
         "zh-Hant" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "所有帳號中的最新郵件。"
+            "value" : "最新郵件。"
           }
         }
       }

@@ -207,7 +207,10 @@ store, so the app writes what they show:
   the front, so Undo only lets go of it. It is kept in the snapshot meanwhile, so an app that iOS ended does it later.
 - **Encrypted mail**: for an account with a key or a certificate, a subject shows only when the conversation is known
   to have come in the clear, as in notifications.
-- **Links**: `nimbra://inbox/<account>?thread=<id>&reply` (`WidgetLink`).
+- **Spaces**: each widget shows every account, or the Space chosen in Edit Widget (`WidgetSpace`), named in it. The
+  snapshot has every Space's accounts, and each widget keeps its own (`of(space:)`). A Space muted or kept off the
+  badge shows only in a widget set to it.
+- **Links**: `nimbra://inbox/<account>?thread=<id>&reply`, `nimbra://inbox?space=<id>` (`WidgetLink`).
 
 ## Adding a feature
 

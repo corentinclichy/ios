@@ -5,6 +5,7 @@ import WidgetKit
 /// they need them. What has no room is counted in the last place.
 struct AccountsView: View {
     let snapshot: WidgetSnapshot
+    let space: String?
     @Environment(\.widgetFamily) private var family
 
     /// How many a column has room for: a small widget has no heading.
@@ -23,7 +24,7 @@ struct AccountsView: View {
     var body: some View {
         let columns = columns
         VStack(alignment: .leading, spacing: 10) {
-            if family != .systemSmall { WidgetHeading(title: "Accounts") }
+            if family != .systemSmall { WidgetHeading(title: "Accounts", space: space) }
             HStack(alignment: .top, spacing: 24) {
                 ForEach(columns.indices, id: \.self) { index in
                     VStack(alignment: .leading, spacing: 9) {
@@ -31,11 +32,9 @@ struct AccountsView: View {
                             Opens(.account(account.id)) { AccountLine(account: account) }
                         }
                         if index == columns.count - 1, shown.count < snapshot.accounts.count {
-                            Opens(.inbox) {
-                                Text(verbatim: "+\(snapshot.accounts.count - shown.count)")
-                                    .font(.nimbra(13))
-                                    .foregroundStyle(Ink.second)
-                            }
+                            Text(verbatim: "+\(snapshot.accounts.count - shown.count)")
+                                .font(.nimbra(13))
+                                .foregroundStyle(Ink.second)
                         }
                     }
                     .frame(maxWidth: .infinity, alignment: .leading)

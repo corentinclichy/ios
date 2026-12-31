@@ -1,11 +1,12 @@
 import Foundation
 
-/// Where a tap on a widget goes, as the Mac's links: `nimbra://inbox`, an account's inbox with
-/// its id after it, a conversation there (`?thread=`), and a reply to it begun (`&reply`).
+/// Where a tap on a widget goes, as the Mac's links: `nimbra://inbox`, a Space's (`?space=`), an
+/// account's inbox with its id after it, a conversation there (`?thread=`), and a reply to it begun (`&reply`).
 /// Another app can open one too: all it ever does is show the person their own mail, or a
 /// reply they have not sent.
 nonisolated enum WidgetLink: Equatable, Sendable {
     case inbox
+    case space(String)
     case account(String)
     case conversation(WidgetSnapshot.Conversation.ID, replies: Bool)
 
@@ -18,6 +19,7 @@ nonisolated enum WidgetLink: Equatable, Sendable {
         parts.host = Self.host
         switch self {
         case .inbox: break
+        case .space(let id): parts.queryItems = [URLQueryItem(name: "space", value: id)]
         case .account(let id): parts.path = "/" + id
         case .conversation(let id, let replies):
             parts.path = "/" + id.account
@@ -34,7 +36,8 @@ nonisolated enum WidgetLink: Equatable, Sendable {
               parts.scheme?.lowercased() == Self.scheme, parts.host?.lowercased() == Self.host else { return nil }
         let account = String(parts.path.drop { $0 == "/" })
         guard !account.isEmpty else {
-            self = .inbox
+            let space = parts.queryItems?.first { $0.name == "space" }?.value ?? ""
+            self = space.isEmpty ? .inbox : .space(space)
             return
         }
         guard let thread = parts.queryItems?.first(where: { $0.name == "thread" })?.value, !thread.isEmpty else {

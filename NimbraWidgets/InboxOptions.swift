@@ -13,17 +13,23 @@ nonisolated enum InboxOrder: String, AppEnum {
     ]
 }
 
-struct InboxOptions: WidgetConfigurationIntent {
+struct InboxOptions: WidgetOptions {
     static let title: LocalizedStringResource = "Inbox"
 
+    @Parameter(title: "Space") var space: WidgetSpace?
     @Parameter(title: "Conversations", default: .grouped) var order: InboxOrder
 
-    /// A medium one has no room to group anything, so nothing to choose.
+    var isTogether: Bool { order == .together }
+
+    /// A medium one has no room to group anything.
     static var parameterSummary: some ParameterSummary {
         When(widgetFamily: .equalTo, .systemLarge) {
-            Summary { \.$order }
+            Summary {
+                \.$space
+                \.$order
+            }
         } otherwise: {
-            Summary()
+            Summary { \.$space }
         }
     }
 }

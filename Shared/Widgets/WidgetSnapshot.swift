@@ -14,6 +14,15 @@ nonisolated struct WidgetSnapshot: Codable, Equatable, Sendable {
         var unread: Int
         /// `#rrggbb`; nil with one account, which has no other to be told from.
         var color: String?
+        /// The Space it is in; nil without Spaces.
+        var space: String?
+        /// In a Space muted or kept off the badge: only a widget set to that Space shows it.
+        var isAside = false
+    }
+
+    nonisolated struct Space: Codable, Equatable, Sendable, Identifiable {
+        let id: String
+        let name: String
     }
 
     nonisolated struct Conversation: Codable, Equatable, Sendable, Identifiable {
@@ -47,10 +56,12 @@ nonisolated struct WidgetSnapshot: Codable, Equatable, Sendable {
         static let lasts: TimeInterval = 8
     }
 
-    /// Unread mail in the accounts below, as the app icon's badge counts it.
+    /// Unread mail in the accounts below that are not aside, as the app icon's badge counts it.
     var unread = 0
-    /// In the app's order, without those kept off the badge or signed out.
+    /// In the app's order, without those muted or signed out.
     var accounts: [Account] = []
+    /// In the app's order; none without Spaces.
+    var spaces: [Space] = []
     /// The newest of every account, newest first: more than a widget has room for, so that the
     /// next one is there as one leaves.
     var conversations: [Conversation] = []
@@ -70,11 +81,22 @@ nonisolated struct WidgetSnapshot: Codable, Equatable, Sendable {
         var left = self
         left.conversations.removeAll { $0.id == id }
         guard isUnread else { return left }
-        left.unread = max(0, unread - 1)
-        if let index = accounts.firstIndex(where: { $0.id == id.account }) {
-            left.accounts[index].unread = max(0, accounts[index].unread - 1)
-        }
+        let index = accounts.firstIndex { $0.id == id.account }
+        if index.map({ !accounts[$0].isAside }) ?? true { left.unread = max(0, unread - 1) }
+        if let index { left.accounts[index].unread = max(0, accounts[index].unread - 1) }
         return left
+    }
+
+    /// What a widget set to a Space shows: that Space's mail. Set to none, or to one deleted
+    /// since: every account's, but those aside.
+    func of(space id: String?) -> WidgetSnapshot {
+        let space = spaces.first { $0.id == id }
+        var part = self
+        part.accounts = accounts.filter { space == nil ? !$0.isAside : $0.space == id }
+        let kept = Set(part.accounts.map(\.id))
+        part.conversations = conversations.filter { kept.contains($0.id.account) }
+        if space != nil { part.unread = part.accounts.reduce(0) { $0 + $1.unread } }
+        return part
     }
 
     /// Its own service, apart from what push keeps.
