@@ -8,8 +8,11 @@ struct WidgetPressIntent: LiveActivityIntent {
     static let title: LocalizedStringResource = "Done"
     static let isDiscoverable = false
 
+    // Only Xcode 27 knows it (Swift 6.4): built with an earlier one, the protocol is enough.
+    #if compiler(>=6.4)
     @available(iOS 27.0, *)
     static var allowedExecutionTargets: IntentExecutionTargets { .main }
+    #endif
 
     @Parameter(title: "Undo") var undoes: Bool
     @Parameter(title: "Account") var account: String
