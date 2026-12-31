@@ -34,7 +34,7 @@ struct SwipeAction: Identifiable {
     let accessibilityName: LocalizedStringKey
     let role: Role
     /// What the button, a full swipe and VoiceOver's action run.
-    let run: () -> Void
+    var run: () -> Void
 
     init(
         id: String,
@@ -51,6 +51,9 @@ struct SwipeAction: Identifiable {
         self.role = role
         self.run = run
     }
+
+    /// A menu a tap opens in place of running it (the preview in Settings).
+    var menu: AnyView?
 }
 
 extension View {
@@ -66,7 +69,8 @@ extension View {
     /// Swipes this row both ways to its actions (`SwipeActionsRow`), with them as VoiceOver
     /// actions too. `leading` runs from the leading edge in, `trailing` from the content out
     /// (the outermost last); a full swipe runs the outermost one where allowed. `edgeInset`
-    /// keeps the buttons off the screen's edge.
+    /// keeps the buttons off the screen's edge. With `rest`, the row opens by itself to show the
+    /// buttons of that side, and again after a swipe (the preview in Settings).
     func swipeRow(
         id: String,
         openRow: Binding<String?>,
@@ -74,7 +78,8 @@ extension View {
         trailing: [SwipeAction] = [],
         fullSwipeLeading: Bool = false,
         fullSwipeTrailing: Bool = false,
-        edgeInset: CGFloat = SwipeMetrics.edgeInset
+        edgeInset: CGFloat = SwipeMetrics.edgeInset,
+        rest: HorizontalEdge? = nil
     ) -> some View {
         SwipeActionsRow(
             id: id,
@@ -83,7 +88,8 @@ extension View {
             trailing: trailing,
             fullSwipeLeading: fullSwipeLeading,
             fullSwipeTrailing: fullSwipeTrailing,
-            edgeInset: edgeInset
+            edgeInset: edgeInset,
+            rest: rest
         ) {
             swipeAccessibilityActions(leading + trailing)
         }
@@ -189,6 +195,7 @@ struct SwipeActionsRow<Content: View>: View {
     /// A full swipe left runs `trailing.last`.
     let fullSwipeTrailing: Bool
     var edgeInset: CGFloat = SwipeMetrics.edgeInset
+    var rest: HorizontalEdge?
     @ViewBuilder let content: Content
 
     /// Positive with the leading actions out, negative with the trailing.
@@ -228,9 +235,36 @@ struct SwipeActionsRow<Content: View>: View {
             .onChange(of: openRow) { _, row in
                 if row != id, offset != 0, !isDragging { settle(to: 0) }
             }
+            .onChange(of: resting?.actions) {
+                if rest != nil, !isDragging { settle(to: 0) }
+            }
+            .task(id: resting) { await openAtRest() }
             #if DEBUG
             .onChange(of: openRow, initial: true) { _, row in openForDemo(row) }
             #endif
+    }
+
+    // MARK: Rest
+
+    /// What opens the row by itself: its buttons, once it is closed and let go.
+    private struct Resting: Equatable {
+        let isClosed: Bool
+        let actions: [SwipeAction.ID]
+    }
+
+    private var resting: Resting? {
+        guard let rest else { return nil }
+        let isClosed = offset == 0 && !isDragging && width > 0
+        return Resting(isClosed: isClosed, actions: (rest == .leading ? leading : trailing).map(\.id))
+    }
+
+    private func openAtRest() async {
+        guard let rest, let resting, resting.isClosed, !resting.actions.isEmpty else { return }
+        // Long enough to see the row as it is before its buttons.
+        guard (try? await Task.sleep(for: .seconds(0.7))) != nil else { return }
+        let distance = SwipeMetrics.openDistance(count: resting.actions.count, edgeInset: edgeInset)
+        settle(to: rest == .leading ? distance : -distance)
+        openRow = id
     }
 
     // MARK: Buttons
@@ -506,6 +540,11 @@ private struct SwipeButton: View {
         }
         .buttonStyle(.plain)
         .background(action.role.tint, in: .capsule)
+        .overlay {
+            if let menu = action.menu {
+                Menu { menu } label: { Color.clear.contentShape(.capsule) }
+            }
+        }
         .accessibilityLabel(Text(action.accessibilityName))
     }
 

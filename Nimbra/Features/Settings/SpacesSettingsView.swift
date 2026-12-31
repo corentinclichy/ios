@@ -19,6 +19,7 @@ struct SpacesSettingsView: View {
             } else {
                 SettingsScreen(title: title) {
                     if app.hasSpaces { spacesCards } else { introduction }
+                    if ordersAccounts { orderGroup }
                 }
             }
         }
@@ -51,8 +52,27 @@ struct SpacesSettingsView: View {
         .spaceEditing($editing, deleting: $deleting)
     }
 
-    private var title: Text {
-        Text("Spaces", comment: "Settings: the row and page of Spaces (groups of accounts).")
+    private var title: Text { Self.title(orders: ordersAccounts) }
+
+    /// The page's name, and its row's in Settings: with several accounts, their order too.
+    static func title(orders: Bool) -> Text {
+        orders
+            ? Text("Spaces and order", comment: "Settings: the row and page of Spaces (groups of accounts) and the accounts' order.")
+            : Text("Spaces", comment: "Settings: the row and page of Spaces (groups of accounts).")
+    }
+
+    private var ordersAccounts: Bool { app.allAccounts.count > 1 }
+
+    /// To the accounts' order.
+    private var orderGroup: some View {
+        GroupCard {
+            NavigationLink(value: SettingsRoute.accountOrder) {
+                ListRow(Text("Account order"), icon: .updown, divider: false) { ListRowChevron() }
+            }
+            .buttonStyle(.plain)
+            .accessibilityHint(Text("Puts the accounts in order"))
+        }
+        .padding(.top, 8)
     }
 
     /// What the page is about, under its title.

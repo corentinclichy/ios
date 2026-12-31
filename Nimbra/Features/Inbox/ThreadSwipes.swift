@@ -1,7 +1,7 @@
 import NimbraCore
 import SwiftUI
 
-/// The swipes on a thread's row, as chosen in Settings › Swipe Actions (`Swipes`): Done to
+/// The swipes on a thread's row, as chosen in Settings › Lists and swipes (`Swipes`): Done to
 /// the right, Snooze then Trash to the left unless chosen; a full swipe runs the outermost.
 /// Done and Trash show the Undo notice, as from the open thread.
 enum ThreadSwipes {
@@ -82,7 +82,7 @@ enum ThreadSwipes {
     }
 }
 
-/// The swipes as Settings › Swipe Actions keeps them, for a list (`@AppStorage`, so a change
+/// The swipes as Settings › Lists and swipes keeps them, for a list (`@AppStorage`, so a change
 /// shows at once).
 struct SwipeSettings: DynamicProperty {
     @AppStorage(Swipes.Key.right) private var right = Swipes.standard.right
