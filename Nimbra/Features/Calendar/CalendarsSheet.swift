@@ -145,7 +145,7 @@ struct CalendarsSheet: View {
         switch account.service {
         case .google: signIn(.google, email: account.email)
         case .microsoft: signIn(.microsoft, email: account.email)
-        case .calDav: connecting = CalDavStart(user: account.email)
+        case .calDav: connecting = CalDavStart(user: account.email, server: account.server ?? "")
         case .zoho: trouble = CalendarError.NotSetUp.words
         }
     }

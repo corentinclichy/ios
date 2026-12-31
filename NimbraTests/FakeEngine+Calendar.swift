@@ -14,14 +14,24 @@ struct FakeCalendar {
     var refusal: CalendarError?
     var refreshFailure: CalendarError?
     var times: [EventTimes] = [.this]
+    /// The months each refresh was asked for.
+    var refreshed: [String] = []
+    /// A change whose call starts so is answered once this is signalled.
+    var held: [String: DispatchSemaphore] = [:]
+    /// Guests the provider leaves out of what it saves.
+    var uninvited: Set<String> = []
     /// What connecting answers.
     var connected: CalendarAccount?
 }
 
 nonisolated extension FakeEngine {
     private func change(_ call: String) throws {
-        try state.withLock { state in
+        let held = state.withLock { state in
             state.calendar.calls.append(call)
+            return state.calendar.held.first { call.hasPrefix($0.key) }?.value
+        }
+        held?.wait()
+        try state.withLock { state in
             if let refusal = state.calendar.refusal { throw refusal }
         }
     }
@@ -67,6 +77,7 @@ nonisolated extension FakeEngine {
 
     func refreshEvents(accountId: String, from: CalendarDay, to: CalendarDay) throws -> CalendarAgenda {
         try state.withLock { state in
+            state.calendar.refreshed.append("\(accountId) \(from.year)-\(from.month) \(to.year)-\(to.month)")
             if let failure = state.calendar.refreshFailure { throw failure }
             guard let agenda = state.calendar.fresh[accountId] ?? state.calendar.kept[accountId] else { throw CalendarError.Offline }
             return agenda
@@ -75,7 +86,9 @@ nonisolated extension FakeEngine {
 
     func createEvent(accountId: String, calendarId: String, draft: EventDraft) throws -> CalendarEvent {
         try change("create \(accountId) \(calendarId) \(draft.title)")
-        return SampleCalendar.event("made", draft.title, in: (accountId, calendarId), start: draft.start, end: draft.end).with(draft)
+        var event = SampleCalendar.event("made", draft.title, in: (accountId, calendarId), start: draft.start, end: draft.end).with(draft)
+        event.guests.removeAll { guest in state.withLock { $0.calendar.uninvited.contains(guest.email) } }
+        return event
     }
 
     func updateEvent(event: CalendarEvent, draft: EventDraft, times: EventTimes) throws -> CalendarEvent {

@@ -67,9 +67,11 @@ nonisolated struct CalendarBook: Sendable {
     /// The events of a day, by their start.
     func entries(on day: Date) -> [Entry] { days[Calendar.days.startOfDay(for: day)] ?? [] }
 
+    /// An event as it is shown, itself or as its copy in another calendar.
     func entry(_ key: EventKey) -> Entry? {
         guard let event = events.first(where: { $0.key == key }) else { return nil }
-        return entries(on: event.start.date).first { $0.id == key }
+        let day = entries(on: event.start.date)
+        return day.first { $0.id == key } ?? day.first { $0.event.isCopy(of: event) }
     }
 
     /// The events that may touch the time from `start` to `end`.
@@ -90,11 +92,19 @@ nonisolated struct CalendarBook: Sendable {
         return clashes(from: event.start.date, to: event.end.date, moving: event)
     }
 
+    /// The days another time is looked for in (`freeTimes`): two weeks, from one before the
+    /// event's or from now.
+    static func daysLooked(at event: CalendarEvent, after now: Date) -> ClosedRange<Date> {
+        let days = Calendar.days
+        let first = days.startOfDay(for: max(now, days.date(byAdding: .day, value: -7, to: event.start.date) ?? now))
+        return first...(days.date(byAdding: .day, value: 15, to: first) ?? first)
+    }
+
     /// Other times for an event, in working hours and near its own.
     func otherTimes(for event: CalendarEvent, after now: Date, count: Int) -> [TimeStretch] {
         guard !event.isAllDay else { return [] }
-        let weeks: TimeInterval = 21 * 24 * 60 * 60
-        let near = events.filter { abs($0.start.date.timeIntervalSince(event.start.date)) < weeks }
+        let looked = Self.daysLooked(at: event, after: now)
+        let near = events.filter { $0.end.date > looked.lowerBound && $0.start.date < looked.upperBound }
         let at = TimeStretch(event.start.date, event.end.date)
         return (try? freeTimes(events: near, moved: event, near: at, earliestMs: now.milliseconds, count: UInt32(count))) ?? []
     }

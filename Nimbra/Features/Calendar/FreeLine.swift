@@ -9,27 +9,12 @@ struct FreeLine: View {
 
     var body: some View {
         if let asked = app.calendar.askedFor[event.uid] {
-            line(String(localized: "Asked to move to \(CalendarWords.shortDay(asked) + ", " + CalendarWords.time(asked))"), .accentAmber)
+            Text(verbatim: String(localized: "Asked to move to \(CalendarWords.shortDay(asked) + ", " + CalendarWords.time(asked))"))
+                .nimbraText(.subheadMedium)
+                .foregroundStyle(Color.accentAmber)
+                .fixedSize(horizontal: false, vertical: true)
         } else if !event.isAllDay {
-            if let clash = app.calendar.book.clashes(with: event).first {
-                line(Self.conflict(with: clash, in: app.calendar.book), .accentRose)
-            } else {
-                line(String(localized: "You’re free then"), .accentMint)
-            }
+            FreeWords(start: event.start.date, end: event.end.date, moving: event)
         }
-    }
-
-    /// "Conflict with Lunch, 13:00"; one of a hidden calendar is only Busy.
-    static func conflict(with event: CalendarEvent, in book: CalendarBook) -> String {
-        let title = book.entry(event.key).map(\.shownTitle) ?? String(localized: "Busy")
-        let conflict = String(localized: "Conflict with \(title)")
-        return event.isAllDay ? conflict : "\(conflict), \(CalendarWords.time(event.start.date))"
-    }
-
-    private func line(_ text: String, _ color: Color) -> some View {
-        Text(verbatim: text)
-            .nimbraText(.subheadMedium)
-            .foregroundStyle(color)
-            .fixedSize(horizontal: false, vertical: true)
     }
 }

@@ -87,6 +87,49 @@ struct CalendarBookTests {
         #expect(one[1] == second)
     }
 
+    @Test func movingASeriesKeepsItsHourOverDaylightSaving() {
+        let days = [Make.day(24, month: 3), Make.day(31, month: 3)]
+        let events = days.map { day in
+            var event = Make.event("\(day)", 0, 1)
+            event.start = EventTime(at: Calendar.days.date(bySettingHour: 9, minute: 0, second: 0, of: day) ?? day)
+            event.end = EventTime(at: Calendar.days.date(bySettingHour: 10, minute: 0, second: 0, of: day) ?? day)
+            event.series = "weekly"
+            return event
+        }
+        var draft = events[0].draft
+        draft.start = EventTime(at: Calendar.days.date(bySettingHour: 11, minute: 30, second: 0, of: days[0]) ?? days[0])
+        draft.end = EventTime(at: Calendar.days.date(bySettingHour: 12, minute: 0, second: 0, of: days[0]) ?? days[0])
+        let moved = CalendarChange(kind: .update(events[0], draft, .all)).applied(to: events)[1]
+        #expect(Calendar.days.component(.hour, from: moved.start.date) == 11)
+        #expect(Calendar.days.component(.minute, from: moved.start.date) == 30)
+        #expect(Calendar.days.isDate(moved.start.date, inSameDayAs: days[1]))
+        #expect(moved.end.date.timeIntervalSince(moved.start.date) == 30 * 60)
+    }
+
+    @Test func movingWholeDaysMovesTheOthersByAsMany() {
+        let whole = { (day: Int) in EventTime.day(day: CalendarDay(Make.day(day))) }
+        let events = [15, 22].map { day in
+            var event = SampleCalendar.event("\(day)", "Trash", in: ("c1", "own"), start: whole(day), end: whole(day + 1))
+            event.series = "weekly"
+            return event
+        }
+        var draft = events[0].draft
+        draft.start = whole(16)
+        draft.end = whole(18)
+        let moved = CalendarChange(kind: .update(events[0], draft, .all)).applied(to: events)[1]
+        #expect(moved.start == whole(23))
+        #expect(moved.end == whole(25))
+    }
+
+    @Test func aTimeMovedByItselfFollowsFromWhereItWas() {
+        var moved = Make.event("moved", 9, 10, on: Make.day(14))
+        moved.series = "weekly"
+        moved.original = EventTime(at: Make.at(9, on: Make.day(22)))
+        var here = Make.event("here", 9, 10)
+        here.series = "weekly"
+        #expect(CalendarChange(kind: .delete(here, .following)).applied(to: [moved, here]).isEmpty)
+    }
+
     @Test func deletingFromATimeOnLeavesThoseBefore() {
         let events = [15, 22, 29].map { day in
             var event = Make.event("\(day)", 9, 10, on: Make.day(day))

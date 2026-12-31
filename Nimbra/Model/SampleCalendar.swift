@@ -9,16 +9,16 @@ nonisolated struct SampleCalendar {
     var calendars = SampleCalendar.calendars
     var events = SampleCalendar.events()
 
-    func agenda(_ account: String) -> CalendarAgenda {
+    func agenda(_ account: String, from: CalendarDay, to: CalendarDay) -> CalendarAgenda {
         CalendarAgenda(
             accountId: account, calendars: calendars.filter { $0.accountId == account },
-            events: events.filter { $0.accountId == account }, knownMonths: [], isWhole: true
+            events: events.filter { $0.accountId == account }, knownMonths: CalendarDay.months(from.date, to.date), isWhole: true
         )
     }
 
     static let accounts = [
-        CalendarAccount(id: "calendar-work", service: .google, email: "luan@riangle.com"),
-        CalendarAccount(id: "calendar-personal", service: .calDav, email: "luan@example.com"),
+        CalendarAccount(id: "calendar-work", service: .google, email: "luan@riangle.com", server: nil),
+        CalendarAccount(id: "calendar-personal", service: .calDav, email: "luan@example.com", server: "https://caldav.example.com/luan/"),
     ]
 
     private static let work = (accounts[0].id, "work")

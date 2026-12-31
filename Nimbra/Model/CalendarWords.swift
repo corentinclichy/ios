@@ -77,7 +77,7 @@ nonisolated extension CalendarError {
         case .NoServer: String(localized: "No calendar was found there. Type the CalDAV server your provider gives.")
         case .Elsewhere(let server): String(localized: "These calendars are at \(server). If that is your provider, connect again. Nothing was sent there yet.")
         case .WrongPassword: String(localized: "The server did not accept this name and password. Many providers want an app password, made in your account’s security settings.")
-        case .NotAllowed, .SignInAgain, .Gone, .Changed, .Unsure: changeWords
+        case .NotAllowed, .SignInAgain, .Gone, .Changed, .Unsure, .Twice, .TakenBack: changeWords
         case .Failed: String(localized: "This calendar could not be read. Showing it as it was.")
         }
     }
@@ -99,6 +99,8 @@ nonisolated extension CalendarError {
         case .NotAllowed: String(localized: "That calendar does not let you change this.")
         case .Offline: String(localized: "Offline: the calendar was not changed.")
         case .Unsure: String(localized: "The calendar did not say whether it took the change. It is being read again.")
+        case .Twice: String(localized: "The change may be only half done: this event may be there twice from that day on. Look at the calendar, and delete the one too many.")
+        case .TakenBack: String(localized: "The series could not be split, and is as it was. Its guests may have been invited, then told it is cancelled.")
         case .SignedOut, .SignInAgain: String(localized: "Signed out: the calendar was not changed. Sign in again first.")
         case .Busy: String(localized: "The calendar takes no more changes for now. Try again in a few minutes.")
         case .Unticked, .NotSetUp, .NoAddress, .NoServer, .Elsewhere, .WrongPassword, .Failed:

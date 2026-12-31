@@ -135,6 +135,8 @@ struct NimbraApp: App {
             // Last, as it waits for the server; what it saved is then written too.
             await app.saveOpenMessage()
             await app.flush()
+            // What the calendars say of it can wait until all is sent and written.
+            await app.readChangedCalendars()
             task.end()
         }
     }

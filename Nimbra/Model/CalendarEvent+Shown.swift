@@ -18,6 +18,18 @@ nonisolated extension CalendarDay {
         self.init(year: Int32(parts.year ?? 2001), month: UInt32(parts.month ?? 1), day: UInt32(parts.day ?? 1))
     }
 
+    /// The first day of every month from one date's to another's.
+    static func months(_ from: Date, _ to: Date) -> [CalendarDay] {
+        let days = Calendar.days
+        var months: [CalendarDay] = []
+        var month = days.dateInterval(of: .month, for: from)?.start
+        while let first = month, first <= to || months.isEmpty, months.count < 14 {
+            months.append(CalendarDay(first))
+            month = days.date(byAdding: .month, value: 1, to: first)
+        }
+        return months
+    }
+
     /// Its first moment here.
     var date: Date {
         Calendar.days.date(from: DateComponents(year: Int(year), month: Int(month), day: Int(day))) ?? .distantPast
@@ -47,6 +59,22 @@ nonisolated extension TimeStretch {
     var end: Date { Date(milliseconds: endMs) }
 }
 
+nonisolated extension CalendarAgenda {
+    /// What was just read of the months from one date's to another's, with what was known of
+    /// the others.
+    func over(_ old: CalendarAgenda?, from: Date, to: Date) -> CalendarAgenda {
+        let days = Calendar.days
+        guard let old, let start = days.dateInterval(of: .month, for: from)?.start, let end = days.dateInterval(of: .month, for: to)?.end else { return self }
+        var agenda = self
+        let read = Set(events.map(\.key))
+        agenda.events += old.events.filter { ($0.end.date <= start || $0.start.date >= end) && !read.contains($0.key) }
+        agenda.knownMonths += old.knownMonths.filter { ($0.date < start || $0.date >= end) && !knownMonths.contains($0) }
+        return agenda
+    }
+
+    func knows(_ from: Date, _ to: Date) -> Bool { CalendarDay.months(from, to).allSatisfy(knownMonths.contains) }
+}
+
 /// Which event it is: a provider's ids are its account's and its calendar's.
 nonisolated struct EventKey: Hashable, Sendable {
     let account: String
@@ -69,7 +97,6 @@ nonisolated extension CalendarEvent {
         key == other.key || (!uid.isEmpty && uid == other.uid && start == other.start)
     }
 
-    /// Which of these can be answered from here.
     func with(answer: EventAnswer) -> CalendarEvent {
         var event = self
         event.answer = answer

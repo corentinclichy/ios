@@ -114,7 +114,8 @@ it was under it. Its accounts are the engine's own, apart from the mail's, and a
 (`Account.isAddress`), for their Space and for who an invitation came to. `CalendarBook` is all that is shown, arranged
 again from what was read (`agendas`) and the changes still on their way; a hidden calendar or another Space's only says
 Busy, but always counts for a clash. A `CalendarChange` waits out the undo time before the provider, and so the guests,
-hear of it, and goes at once when Nimbra leaves the front. Its errors are a `CalendarError`, said by `CalendarWords`, and
+hear of it, and goes at once when Nimbra leaves the front, after any earlier change to the same event. A time is free
+only once every account was read for its month (`knowsCalendar`; `learnCalendar` reads what is missing). Its errors are a `CalendarError`, said by `CalendarWords`, and
 never sign a mail account out.
 
 **Accounts turned off.** `allAccounts` is every account, as Settings lists them; `accounts` leaves out the ones turned

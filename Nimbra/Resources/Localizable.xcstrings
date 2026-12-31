@@ -299,6 +299,155 @@
         }
       }
     },
+    "%@ could not write to %@." : {
+      "comment" : "Calendar: a provider's name, then who.",
+      "localizations" : {
+        "cs" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@ nedoručil zprávu: %@."
+          }
+        },
+        "da" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@ kunne ikke skrive til %@."
+          }
+        },
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@ konnte %@ nicht erreichen."
+          }
+        },
+        "el" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Το %@ δεν μπόρεσε να γράψει σε: %@."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@ no pudo escribir a %@."
+          }
+        },
+        "fi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@ ei tavoittanut: %@."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@ n’a pas pu écrire à %@."
+          }
+        },
+        "hu" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "A %@ nem tudott írni nekik: %@."
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@ non è riuscito a scrivere a %@."
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@は %@ にメールを送れませんでした。"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@에서 %@에게 메일을 보내지 못했습니다."
+          }
+        },
+        "nb" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@ kunne ikke skrive til %@."
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@ kon %@ niet bereiken."
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@ nie dostarczył wiadomości: %@."
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "O %@ não conseguiu escrever para %@."
+          }
+        },
+        "pt-PT" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "O %@ não conseguiu escrever a %@."
+          }
+        },
+        "ro" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@ nu a putut scrie către %@."
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@ не смог отправить письмо: %@."
+          }
+        },
+        "sq" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@ nuk mundi t’i shkruante %@."
+          }
+        },
+        "sv" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@ kunde inte skriva till %@."
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@ şu kişilere yazamadı: %@."
+          }
+        },
+        "uk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@ не зміг надіслати лист: %@."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@ 无法给 %@ 发邮件。"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@ 無法寫信給 %@。"
+          }
+        }
+      }
+    },
     "%@ (default)" : {
       "comment" : "Settings › an account › Mailbox behaviors. The server’s own folder.",
       "localizations" : {
@@ -1525,6 +1674,155 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "已刪除「%@」"
+          }
+        }
+      }
+    },
+    "%@ did not invite %@." : {
+      "comment" : "Calendar: a provider's name, then who.",
+      "localizations" : {
+        "cs" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@ neodeslal pozvánku: %@."
+          }
+        },
+        "da" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@ inviterede ikke %@."
+          }
+        },
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@ hat %@ nicht eingeladen."
+          }
+        },
+        "el" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Το %@ δεν προσκάλεσε: %@."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@ no invitó a %@."
+          }
+        },
+        "fi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@ ei kutsunut: %@."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@ n’a pas invité %@."
+          }
+        },
+        "hu" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "A %@ nem hívta meg: %@."
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@ non ha invitato %@."
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@は %@ を招待しませんでした。"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@에서 %@을(를) 초대하지 않았습니다."
+          }
+        },
+        "nb" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@ inviterte ikke %@."
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@ heeft %@ niet uitgenodigd."
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@ nie wysłał zaproszenia: %@."
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "O %@ não convidou %@."
+          }
+        },
+        "pt-PT" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "O %@ não convidou %@."
+          }
+        },
+        "ro" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@ nu a invitat %@."
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@ не отправил приглашение: %@."
+          }
+        },
+        "sq" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@ nuk ftoi %@."
+          }
+        },
+        "sv" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@ bjöd inte in %@."
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@ davet göndermedi: %@."
+          }
+        },
+        "uk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@ не надіслав запрошення: %@."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@ 没有邀请 %@。"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@ 沒有邀請 %@。"
           }
         }
       }
@@ -105236,6 +105534,155 @@
         }
       }
     },
+    "Not all your calendars could be read for that day." : {
+      "comment" : "Calendar: shown by FreeWords, OtherTimesSheet.",
+      "localizations" : {
+        "cs" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Pro tento den se nepodařilo načíst všechny tvé kalendáře."
+          }
+        },
+        "da" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ikke alle dine kalendere kunne læses for den dag."
+          }
+        },
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Nicht alle deine Kalender konnten für diesen Tag gelesen werden."
+          }
+        },
+        "el" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Δεν ήταν δυνατή η ανάγνωση όλων των ημερολογίων σας για εκείνη την ημέρα."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "No se pudieron leer todos tus calendarios para ese día."
+          }
+        },
+        "fi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Kaikkia kalentereitasi ei voitu lukea tältä päivältä."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Vos calendriers n’ont pas tous pu être lus pour ce jour."
+          }
+        },
+        "hu" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Erre a napra nem sikerült az összes naptárát beolvasni."
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Non è stato possibile leggere tutti i tuoi calendari per quel giorno."
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "その日の予定を読み込めなかったカレンダーがあります。"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "해당 날짜의 일정을 불러오지 못한 캘린더가 있습니다."
+          }
+        },
+        "nb" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ikke alle kalenderne dine kunne leses for den dagen."
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Niet al je agenda’s konden voor die dag worden gelezen."
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Na ten dzień nie udało się odczytać wszystkich twoich kalendarzy."
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Não foi possível ler todos os seus calendários para esse dia."
+          }
+        },
+        "pt-PT" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Não foi possível ler todos os seus calendários para esse dia."
+          }
+        },
+        "ro" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Nu toate calendarele dvs. au putut fi citite pentru ziua aceea."
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Не удалось прочитать все ваши календари за этот день."
+          }
+        },
+        "sq" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Disa nga kalendarët tuaj nuk u lexuan dot për atë ditë."
+          }
+        },
+        "sv" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Det gick inte att läsa in alla dina kalendrar för den dagen."
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "O gün için takvimlerinizin tümü okunamadı."
+          }
+        },
+        "uk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Не вдалося прочитати всі ваші календарі за цей день."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "那一天有些日历未能读取。"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "那一天有些行事曆無法讀取。"
+          }
+        }
+      }
+    },
     "Not answered" : {
       "comment" : "Calendar: shown by EventBlock.",
       "localizations" : {
@@ -126628,6 +127075,155 @@
         }
       }
     },
+    "The change may be only half done: this event may be there twice from that day on. Look at the calendar, and delete the one too many." : {
+      "comment" : "Calendar: shown by CalendarWords.",
+      "localizations" : {
+        "cs" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Změna možná proběhla jen napůl: událost může být od toho dne v kalendáři dvakrát. Podívej se do kalendáře a tu navíc smaž."
+          }
+        },
+        "da" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ændringen er måske kun halvt udført: begivenheden kan være der to gange fra den dag. Se i kalenderen, og slet den overskydende."
+          }
+        },
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Die Änderung ist vielleicht nur halb erledigt: Der Termin kann ab diesem Tag doppelt da sein. Sieh in den Kalender und lösche den überzähligen."
+          }
+        },
+        "el" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Η αλλαγή ίσως έγινε μόνο κατά το ήμισυ: το συμβάν μπορεί να υπάρχει δύο φορές από εκείνη την ημέρα. Δείτε το ημερολόγιο και διαγράψτε το περιττό."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Puede que el cambio esté hecho solo a medias: el evento puede aparecer dos veces desde ese día. Mira el calendario y elimina el que sobra."
+          }
+        },
+        "fi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Muutos saattoi jäädä puolitiehen: tapahtuma voi olla kalenterissa kahdesti siitä päivästä alkaen. Katso kalenteria ja poista ylimääräinen."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Le changement n’est peut-être fait qu’à moitié : l’événement peut être en double à partir de ce jour. Regardez le calendrier et supprimez celui en trop."
+          }
+        },
+        "hu" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Lehet, hogy a módosítás csak félig készült el: az esemény attól a naptól kétszer szerepelhet. Nézze meg a naptárat, és törölje a feleslegeset."
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "La modifica potrebbe essere fatta solo a metà: da quel giorno l’evento può comparire due volte. Guarda il calendario ed elimina quello di troppo."
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "変更が途中までしか行われていない可能性があります。その日以降、この予定が二重になっているかもしれません。カレンダーを確認し、余分なほうを削除してください。"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "변경이 절반만 완료되었을 수 있습니다. 그날부터 이 일정이 두 번 표시될 수 있습니다. 캘린더를 확인하고 남는 일정을 삭제하십시오."
+          }
+        },
+        "nb" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Endringen er kanskje bare halvveis gjort: hendelsen kan være der to ganger fra den dagen. Se i kalenderen, og slett den som er til overs."
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "De wijziging is misschien maar half gedaan: de afspraak kan er vanaf die dag twee keer staan. Kijk in de agenda en verwijder de overtollige."
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Zmiana mogła wykonać się tylko w połowie: od tego dnia wydarzenie może być w kalendarzu dwa razy. Zajrzyj do kalendarza i usuń to zbędne."
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "A alteração pode ter ficado pela metade: o evento pode aparecer duas vezes a partir desse dia. Veja o calendário e exclua o que sobra."
+          }
+        },
+        "pt-PT" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "A alteração pode ter ficado a meio: o evento pode aparecer duas vezes a partir desse dia. Veja o calendário e elimine o que está a mais."
+          }
+        },
+        "ro" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Modificarea poate fi făcută doar pe jumătate: evenimentul poate apărea de două ori din acea zi. Uitați-vă în calendar și ștergeți-l pe cel în plus."
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Возможно, изменение выполнено лишь наполовину: с этого дня событие может быть в календаре дважды. Посмотрите календарь и удалите лишнее."
+          }
+        },
+        "sq" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ndryshimi mund të jetë bërë vetëm përgjysmë: ngjarja mund të jetë dy herë që nga ajo ditë. Shikoni kalendarin dhe fshini atë të tepërt."
+          }
+        },
+        "sv" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ändringen kanske bara är halvt gjord: händelsen kan finnas två gånger från den dagen. Titta i kalendern och ta bort den som är för mycket."
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Değişikliğin yalnızca yarısı yapılmış olabilir: etkinlik o günden sonra iki kez görünebilir. Takvime bakın ve fazla olanı silin."
+          }
+        },
+        "uk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Можливо, зміну виконано лише наполовину: від того дня подія може бути в календарі двічі. Перегляньте календар і видаліть зайву."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "更改可能只完成了一半：从那天起，此日程可能会出现两次。请查看日历，并删除多余的那个。"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "更改可能只完成了一半：從那天起，此行程可能會出現兩次。請查看行事曆，並刪除多餘的那個。"
+          }
+        }
+      }
+    },
     "The file couldn’t be read." : {
       "comment" : "Settings › a signature: its picture.",
       "localizations" : {
@@ -129306,6 +129902,155 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "搜尋失敗：%@"
+          }
+        }
+      }
+    },
+    "The series could not be split, and is as it was. Its guests may have been invited, then told it is cancelled." : {
+      "comment" : "Calendar: shown by CalendarWords.",
+      "localizations" : {
+        "cs" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Sérii se nepodařilo rozdělit a zůstala jako předtím. Účastníci možná dostali pozvánku a potom její zrušení."
+          }
+        },
+        "da" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Serien kunne ikke deles og er som før. Gæsterne kan have fået en invitation og derefter en aflysning."
+          }
+        },
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Die Serie konnte nicht geteilt werden und ist wie zuvor. Die Gäste haben vielleicht eine Einladung und dann eine Absage bekommen."
+          }
+        },
+        "el" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Η σειρά δεν μπόρεσε να χωριστεί και έμεινε όπως ήταν. Οι προσκεκλημένοι ίσως έλαβαν μια πρόσκληση και μετά την ακύρωσή της."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "La serie no se pudo dividir y sigue como estaba. Puede que sus invitados hayan recibido una invitación y luego su cancelación."
+          }
+        },
+        "fi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Sarjaa ei voitu jakaa, ja se on ennallaan. Kutsutut ovat voineet saada kutsun ja sitten sen perumisen."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "La série n’a pas pu être coupée et reste comme avant. Ses invités ont pu recevoir une invitation, puis son annulation."
+          }
+        },
+        "hu" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "A sorozatot nem sikerült kettéosztani, és olyan maradt, amilyen volt. A meghívottak meghívót, majd lemondást kaphattak."
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Non è stato possibile dividere la serie, che resta com’era. I suoi invitati potrebbero aver ricevuto un invito e poi il suo annullamento."
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "繰り返しを分けられず、元のままです。ゲストには招待と、その取り消しが届いた可能性があります。"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "반복 일정을 나누지 못해 그대로 두었습니다. 참석자가 초대와 취소 알림을 받았을 수 있습니다."
+          }
+        },
+        "nb" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Serien kunne ikke deles og er som før. Gjestene kan ha fått en invitasjon og deretter en avlysning."
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "De reeks kon niet worden gesplitst en is zoals hij was. De gasten hebben misschien een uitnodiging en daarna een afzegging gekregen."
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Nie udało się podzielić serii i jest taka jak przedtem. Uczestnicy mogli dostać zaproszenie, a potem jego odwołanie."
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Não foi possível dividir a série, e ela continua como estava. Os convidados podem ter recebido um convite e depois o cancelamento."
+          }
+        },
+        "pt-PT" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Não foi possível dividir a série, que continua como estava. Os convidados podem ter recebido um convite e depois o cancelamento."
+          }
+        },
+        "ro" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Seria nu a putut fi împărțită și este ca înainte. Invitații au putut primi o invitație, apoi anularea ei."
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Серию не удалось разделить, она осталась прежней. Участники могли получить приглашение, а затем его отмену."
+          }
+        },
+        "sq" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Seria nuk u nda dot dhe është si më parë. Të ftuarit mund të kenë marrë një ftesë dhe pastaj anulimin e saj."
+          }
+        },
+        "sv" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Serien kunde inte delas och är som förut. Gästerna kan ha fått en inbjudan och sedan att den ställts in."
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Dizi bölünemedi ve eskisi gibi kaldı. Davetliler bir davet, ardından iptalini almış olabilir."
+          }
+        },
+        "uk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Серію не вдалося розділити, вона залишилася такою, як була. Учасники могли отримати запрошення, а потім його скасування."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "无法拆分这组重复日程，它保持原样。受邀者可能先收到了邀请，随后又收到了取消通知。"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "無法拆分這組重複行程，它保持原樣。受邀者可能先收到了邀請，隨後又收到了取消通知。"
           }
         }
       }
@@ -133329,6 +134074,304 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "此金鑰受密碼片語保護。Nimbra 只會詢問一次，並將金鑰保存在鑰匙圈中，從不保存檔案或其密碼片語。"
+          }
+        }
+      }
+    },
+    "This meeting repeats. Your answer is for every time." : {
+      "comment" : "Calendar: under an invitation in an email, whose answer goes for the whole series.",
+      "localizations" : {
+        "cs" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Tato schůzka se opakuje. Vaše odpověď platí pro všechny termíny."
+          }
+        },
+        "da" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Dette møde gentages. Dit svar gælder alle gange."
+          }
+        },
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Dieser Termin wiederholt sich. Deine Antwort gilt für alle Termine."
+          }
+        },
+        "el" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Αυτή η συνάντηση επαναλαμβάνεται. Η απάντησή σου ισχύει για όλες τις φορές."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Esta reunión se repite. Tu respuesta vale para todas las veces."
+          }
+        },
+        "fi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Tämä kokous toistuu. Vastauksesi koskee kaikkia kertoja."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Cette réunion se répète. Votre réponse vaut pour toutes les fois."
+          }
+        },
+        "hu" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ez a találkozó ismétlődik. A válaszod minden alkalomra vonatkozik."
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Questa riunione si ripete. La tua risposta vale per tutte le volte."
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "この会議は繰り返されます。回答はすべての回に適用されます。"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "이 회의는 반복됩니다. 답변은 모든 회차에 적용됩니다."
+          }
+        },
+        "nb" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Dette møtet gjentas. Svaret ditt gjelder alle gangene."
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Deze afspraak wordt herhaald. Je antwoord geldt voor alle keren."
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "To spotkanie się powtarza. Twoja odpowiedź dotyczy wszystkich terminów."
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Esta reunião se repete. Sua resposta vale para todas as vezes."
+          }
+        },
+        "pt-PT" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Esta reunião repete-se. A sua resposta vale para todas as vezes."
+          }
+        },
+        "ro" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Această întâlnire se repetă. Răspunsul tău este valabil pentru toate datele."
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Эта встреча повторяется. Ваш ответ относится ко всем повторам."
+          }
+        },
+        "sq" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ky takim përsëritet. Përgjigjja jote vlen për të gjitha herët."
+          }
+        },
+        "sv" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Det här mötet upprepas. Ditt svar gäller alla gånger."
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Bu toplantı yineleniyor. Yanıtın tüm tekrarlar için geçerli."
+          }
+        },
+        "uk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ця зустріч повторюється. Ваша відповідь стосується всіх повторів."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "此会议会重复。你的回复适用于每一次。"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "此會議會重複。你的回覆適用於每一次。"
+          }
+        }
+      }
+    },
+    "This meeting repeats. Your answer is for this time only." : {
+      "comment" : "Calendar: under an invitation in an email, about one time of a series.",
+      "localizations" : {
+        "cs" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Tato schůzka se opakuje. Vaše odpověď platí jen pro tento termín."
+          }
+        },
+        "da" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Dette møde gentages. Dit svar gælder kun denne gang."
+          }
+        },
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Dieser Termin wiederholt sich. Deine Antwort gilt nur für dieses Mal."
+          }
+        },
+        "el" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Αυτή η συνάντηση επαναλαμβάνεται. Η απάντησή σου ισχύει μόνο για αυτή τη φορά."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Esta reunión se repite. Tu respuesta vale solo para esta vez."
+          }
+        },
+        "fi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Tämä kokous toistuu. Vastauksesi koskee vain tätä kertaa."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Cette réunion se répète. Votre réponse ne vaut que pour cette fois."
+          }
+        },
+        "hu" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ez a találkozó ismétlődik. A válaszod csak erre az alkalomra vonatkozik."
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Questa riunione si ripete. La tua risposta vale solo per questa volta."
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "この会議は繰り返されます。回答は今回のみに適用されます。"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "이 회의는 반복됩니다. 답변은 이번 회차에만 적용됩니다."
+          }
+        },
+        "nb" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Dette møtet gjentas. Svaret ditt gjelder bare denne gangen."
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Deze afspraak wordt herhaald. Je antwoord geldt alleen voor deze keer."
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "To spotkanie się powtarza. Twoja odpowiedź dotyczy tylko tego terminu."
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Esta reunião se repete. Sua resposta vale só para esta vez."
+          }
+        },
+        "pt-PT" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Esta reunião repete-se. A sua resposta vale só para esta vez."
+          }
+        },
+        "ro" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Această întâlnire se repetă. Răspunsul tău este valabil doar pentru această dată."
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Эта встреча повторяется. Ваш ответ относится только к этому разу."
+          }
+        },
+        "sq" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ky takim përsëritet. Përgjigjja jote vlen vetëm për këtë herë."
+          }
+        },
+        "sv" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Det här mötet upprepas. Ditt svar gäller bara den här gången."
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Bu toplantı yineleniyor. Yanıtın yalnızca bu sefer için geçerli."
+          }
+        },
+        "uk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ця зустріч повторюється. Ваша відповідь стосується лише цього разу."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "此会议会重复。你的回复仅适用于这一次。"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "此會議會重複。你的回覆僅適用於這一次。"
           }
         }
       }

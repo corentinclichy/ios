@@ -10,6 +10,10 @@ struct CalendarState {
     var agendas: [String: CalendarAgenda] = [:]
     /// Changes made here that their provider does not have yet, in their order.
     var changes: [CalendarChange] = []
+    /// Those being handed over, each after what came before it to the same event.
+    var sending: [CalendarChange.ID: Task<Void, Never>] = [:]
+    /// Accounts whose provider took a change since they were read.
+    var changed: Set<String> = []
     /// All of it as it is shown, arranged again whenever something of it changes.
     var book = CalendarBook()
 
@@ -32,8 +36,8 @@ struct CalendarState {
 
     /// The months read, from the first day of one to the last of another.
     var span: ClosedRange<Date>?
-    /// Accounts being read now.
-    var reading: Set<String> = []
+    /// The reading of each account under way.
+    var reads: [String: Task<CalendarReading, Never>] = [:]
     /// Why an account's last reading failed.
     var troubles: [String: CalendarError] = [:]
     /// When each was last read whole.

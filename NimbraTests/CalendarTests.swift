@@ -77,7 +77,77 @@ struct CalendarTests {
         #expect(calls(engine) == ["create c1 own Lunch"])
     }
 
+    @Test func withNoNetworkAChangeIsRefusedAtOnce() async {
+        let invitation = Make.invitation("meeting", 15, 16)
+        let (app, engine, _) = await signedIn([invitation])
+        app.answer(invitation, .yes)
+        app.hasNetwork = false
+        app.answer(invitation, .no)
+        #expect(app.toast?.text == CalendarError.Offline.changeWords)
+        #expect(app.calendar.book.events.first?.answer == .yes)
+        await app.sendCalendarChanges()
+        #expect(calls(engine) == ["answer meeting yes this"])
+    }
+
+    @Test func aSecondChangeToAnEventWaitsForTheFirst() async {
+        let event = Make.event("lunch", 12, 13)
+        let (app, engine, _) = await signedIn([event, Make.event("call", 15, 16)])
+        let first = DispatchSemaphore(value: 0)
+        engine.state.withLock { $0.calendar.held["update lunch First"] = first }
+        var draft = event.draft
+        draft.title = "First"
+        app.change(event, to: draft)
+        draft.title = "Second"
+        app.change(event, to: draft)
+        app.delete(Make.event("call", 15, 16))
+        let sent = Task { await app.sendCalendarChanges() }
+        // Another event's does not wait.
+        await waitFor { calls(engine).count == 2 }
+        #expect(Set(calls(engine)) == ["update lunch First this", "delete call this"])
+        first.signal()
+        await sent.value
+        #expect(calls(engine).last == "update lunch Second this")
+        #expect(app.calendar.changes.isEmpty)
+        #expect(app.calendar.sending.isEmpty)
+    }
+
+    @Test func leavingTheAppReadsNothingBeforeAllWasSent() async {
+        let (app, engine, _) = await signedIn([Make.event("a", 9, 10), Make.event("b", 11, 12)])
+        let before = engine.state.withLock { $0.calendar.refreshed.count }
+        app.delete(Make.event("a", 9, 10))
+        app.delete(Make.event("b", 11, 12))
+        await app.sendCalendarChanges()
+        #expect(calls(engine).count == 2)
+        #expect(engine.state.withLock { $0.calendar.refreshed.count } == before)
+        await app.readChangedCalendars()
+        #expect(engine.state.withLock { $0.calendar.refreshed.count } == before + 1)
+    }
+
+    @Test func aGuestTheProviderLeftOutIsSaid() async {
+        let (app, engine, _) = await signedIn([])
+        engine.state.withLock { $0.calendar.uninvited = ["leo@example.com"] }
+        var draft = Make.event("new", 9, 10).draft
+        draft.guests = ["ana", "leo"].map { EventGuest(email: "\($0)@example.com", name: $0, answer: .waiting, optional: false, unreached: false) }
+        app.create(draft, in: Make.calendar())
+        await app.sendCalendarChanges()
+        #expect(app.toast?.text == "Google did not invite leo.")
+    }
+
     // MARK: Reading
+
+    @Test func aTimeIsFreeOnlyOnceItsMonthWasRead() async {
+        let (app, engine, _) = await signedIn([Make.event("lunch", 12, 13)])
+        let far = Make.day(10, month: 18)
+        #expect(app.knowsCalendar(Make.at(9), Make.at(10)))
+        #expect(!app.knowsCalendar(far, far))
+        engine.state.withLock { $0.calendar.fresh["c1"] = Make.agenda([Make.event("trip", 9, 10, on: far)], months: far...far) }
+        await app.learnCalendar(far, far)
+        #expect(app.knowsCalendar(far, far))
+        #expect(engine.state.withLock { $0.calendar.refreshed.last } == "c1 2027-6 2027-6")
+        // What was known of the days shown is still there.
+        #expect(app.knowsCalendar(Make.at(9), Make.at(10)))
+        #expect(app.calendar.book.events.map(\.id).sorted() == ["lunch", "trip"])
+    }
 
     @Test func offlineTheCalendarStaysAsItWas() async {
         let (app, engine, _) = await signedIn([Make.event("lunch", 12, 13)])
@@ -115,30 +185,57 @@ struct CalendarTests {
 
     // MARK: Invitations in emails
 
-    private func invite(_ uid: String) throws -> CalendarInvite {
-        let text = """
-        BEGIN:VCALENDAR
-        METHOD:REQUEST
-        BEGIN:VEVENT
-        UID:\(uid)
-        DTSTART;VALUE=DATE:20261215
-        SUMMARY:Meeting
-        END:VEVENT
-        END:VCALENDAR
-        """
-        return try #require(CalendarInvite.parse(text))
+    private func invite(
+        _ uid: String, organizer: String = "ana@example.com", to attendees: [String] = [], recurrence: String? = nil
+    ) throws -> CalendarInvite {
+        let lines = [
+            "BEGIN:VCALENDAR", "METHOD:REQUEST", "BEGIN:VEVENT", "UID:\(uid)", "DTSTART;VALUE=DATE:20261215", "SUMMARY:Free money",
+            "ORGANIZER;CN=Ana:mailto:\(organizer)",
+        ] + attendees.map { "ATTENDEE;PARTSTAT=NEEDS-ACTION:MAILTO:\($0)" } + (recurrence.map { ["RECURRENCE-ID:\($0)"] } ?? [])
+            + ["END:VEVENT", "END:VCALENDAR"]
+        return try #require(CalendarInvite.parse(lines.joined(separator: "\r\n")))
     }
 
-    @Test func anInvitationIsAnsweredInTheCalendarOfTheAddressItCameTo() async throws {
+    private func message(to addresses: [String]) -> Message {
+        Message(from: Person(name: "Ana", email: "ana@example.com"), to: addresses.map { Person(name: "", email: $0) }, date: Make.at(7), body: "")
+    }
+
+    /// An app with one mail account and its calendar, at the same address, an invitation in it.
+    private func invited() async throws -> (app: AppModel, mail: Nimbra.Account) {
         var invitation = Make.invitation("meeting", 15, 16)
         invitation.uid = "meeting@example.com"
         let (app, _, _) = await signedIn([invitation])
         let mail = try #require(app.accounts.first)
-        app.calendar.accounts = [CalendarAccount(id: "c1", service: .google, email: mail.email)]
-        #expect(try app.event(for: invite("meeting@example.com"), in: mail.id)?.id == "meeting")
-        #expect(try app.event(for: invite("another@example.com"), in: mail.id) == nil)
-        app.calendar.accounts = [CalendarAccount(id: "c1", service: .google, email: "someone@else.example")]
-        #expect(try app.event(for: invite("meeting@example.com"), in: mail.id) == nil)
+        app.calendar.accounts = [CalendarAccount(id: "c1", service: .google, email: mail.email, server: nil)]
+        return (app, mail)
+    }
+
+    @Test func anInvitationIsAnsweredInTheCalendarOfTheAddressItCameTo() async throws {
+        let (app, mail) = try await invited()
+        let message = message(to: [mail.email])
+        #expect(try app.event(for: invite("meeting@example.com"), in: message, of: mail.id)?.id == "meeting")
+        #expect(try app.event(for: invite("another@example.com"), in: message, of: mail.id) == nil)
+        app.calendar.accounts = [CalendarAccount(id: "c1", service: .google, email: "someone@else.example", server: nil)]
+        #expect(try app.event(for: invite("meeting@example.com"), in: message, of: mail.id) == nil)
+    }
+
+    @Test func anInvitationToAnotherAddressIsNotAnsweredFromThisOne() async throws {
+        let (app, mail) = try await invited()
+        let list = message(to: ["everyone@example.com"])
+        #expect(try app.event(for: invite("meeting@example.com"), in: list, of: mail.id) == nil)
+        #expect(try app.event(for: invite("meeting@example.com", to: [mail.email.uppercased()]), in: list, of: mail.id)?.id == "meeting")
+    }
+
+    @Test func anInvitationFromAnotherOrganizerIsNotTheCalendars() async throws {
+        let (app, mail) = try await invited()
+        let forged = try invite("meeting@example.com", organizer: "eve@example.org", to: [mail.email])
+        #expect(app.event(for: forged, in: message(to: [mail.email]), of: mail.id) == nil)
+    }
+
+    @Test func aTimeOfASeriesThatCannotBeReadAsksForNoAnswer() throws {
+        #expect(try invite("weekly").asks)
+        #expect(try invite("weekly", recurrence: "20261215T150000Z").asks)
+        #expect(try !invite("weekly", recurrence: "next tuesday").asks)
     }
 
     @Test func theDayOpensOnItsInvitation() async {
@@ -155,7 +252,12 @@ struct CalendarTests {
     @Test func anotherTimeIsAskedForInAnEmailToRead() async {
         let invitation = Make.invitation("meeting", 15, 16)
         let (app, engine, _) = await signedIn([invitation])
-        await app.ask(for: TimeStretch(Make.at(17), Make.at(18)), of: invitation)
+        let time = TimeStretch(Make.at(17), Make.at(18))
+        // No mail account has the calendar's address: the user has to say which one writes.
+        #expect(app.sender(for: invitation) == nil)
+        await app.ask(for: time, of: invitation)
+        #expect(app.composer == nil)
+        await app.ask(for: time, of: invitation, from: app.accounts.first?.id)
         #expect(app.composer?.to == ["ana@example.com"])
         #expect(app.composer?.text.contains("Ana") == true)
         #expect(calls(engine).isEmpty)

@@ -36,12 +36,12 @@ nonisolated extension SampleEngine {
     }
 
     func keptEvents(from: CalendarDay, to: CalendarDay) throws(CalendarError) -> [CalendarAgenda] {
-        calendarBook.withLock { book in book.accounts.map { book.agenda($0.id) } }
+        calendarBook.withLock { book in book.accounts.map { book.agenda($0.id, from: from, to: to) } }
     }
 
     func refreshEvents(accountId: String, from: CalendarDay, to: CalendarDay) throws(CalendarError) -> CalendarAgenda {
         if offline { throw .Offline }
-        return calendarBook.withLock { $0.agenda(accountId) }
+        return calendarBook.withLock { $0.agenda(accountId, from: from, to: to) }
     }
 
     func createEvent(accountId: String, calendarId: String, draft: EventDraft) throws(CalendarError) -> CalendarEvent {

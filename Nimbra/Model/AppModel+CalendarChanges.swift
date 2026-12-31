@@ -8,7 +8,7 @@ extension AppModel {
     // MARK: What the page asks for
 
     func answer(_ event: CalendarEvent, _ answer: EventAnswer, times: EventTimes = .this) {
-        guard event.answer != answer else { return }
+        guard event.answer != answer, canAnswer(event), isOnlineForCalendar() else { return }
         // Another answer to the same takes the place of one still waiting.
         calendar.changes.removeAll { change in
             guard case .answer(let other, _, let its) = change.kind, !change.isSending else { return false }
@@ -26,6 +26,7 @@ extension AppModel {
     }
 
     func create(_ draft: EventDraft, in info: CalendarInfo) {
+        guard isOnlineForCalendar() else { return }
         let title = Self.eventTitle(draft.title)
         let text = switch draft.guests.count {
         case 0: String(localized: "\(title) added")
@@ -36,11 +37,12 @@ extension AppModel {
     }
 
     func change(_ event: CalendarEvent, to draft: EventDraft, times: EventTimes = .this) {
-        guard draft != event.draft else { return }
+        guard draft != event.draft, isOnlineForCalendar() else { return }
         hold(CalendarChange(kind: .update(event, draft, times)), saying: String(localized: "\(Self.eventTitle(draft.title)) saved"))
     }
 
     func delete(_ event: CalendarEvent, times: EventTimes = .this) {
+        guard isOnlineForCalendar() else { return }
         let text = event.mine && !event.guests.isEmpty
             ? String(localized: "Deleted. Its guests are told it is cancelled.")
             : String(localized: "\(Self.eventTitle(event.title)) deleted")
@@ -62,14 +64,18 @@ extension AppModel {
         return title.isEmpty ? String(localized: "No title") : title
     }
 
+    /// A change is not kept for later: with no network it is refused at once, and said.
+    private func isOnlineForCalendar() -> Bool {
+        if !hasNetwork { show(Toast(icon: .alert, text: CalendarError.Offline.changeWords, duration: Toast.telling)) }
+        return hasNetwork
+    }
+
     // MARK: Holding
 
     /// Shows a change and holds it for the undo time, with Undo in the toast.
     private func hold(_ change: CalendarChange, saying text: String) {
         // One change of an event after another: the first goes now, so the next is made on it.
-        let before = calendar.changes.filter { other in
-            !other.isSending && change.event.map { event in other.event?.isCopy(of: event) == true } == true
-        }
+        for other in calendar.changes where other.touches(change) { handOver(other.id) }
         calendar.changes.append(change)
         arrangeCalendar()
         let wait = max(0, Int(preferences.undoSendSeconds))
@@ -79,7 +85,6 @@ extension AppModel {
             show(Toast(icon: .calendar, text: text))
         }
         Task {
-            for other in before { await sendCalendarChange(other.id) }
             if wait > 0 { try? await clock.sleep(.seconds(wait)) }
             await sendCalendarChange(change.id)
         }
@@ -98,21 +103,52 @@ extension AppModel {
 
     // MARK: Sending
 
-    /// Hands every change still waiting to its provider: the app leaves the front.
+    /// Hands every change still waiting to its provider, and waits for those on their way: the
+    /// app leaves the front, or an account does. Nothing is read before all were asked for.
     func sendCalendarChanges(of account: String? = nil) async {
-        for change in calendar.changes where account == nil || change.account == account {
-            await sendCalendarChange(change.id)
+        let sending = calendar.changes.filter { account == nil || $0.account == account }.compactMap { handOver($0.id) }
+        for one in sending { await one.value }
+    }
+
+    /// Reads again the accounts whose provider took a change, once it has them all.
+    func readChangedCalendars() async {
+        let busy = Set(calendar.changes.filter { calendar.sending[$0.id] != nil }.map(\.account))
+        let accounts = calendar.changed.subtracting(busy)
+        calendar.changed.subtract(accounts)
+        await withTaskGroup(of: Void.self) { group in
+            for account in accounts { group.addTask { await self.readCalendar(account) } }
         }
     }
 
-    /// Hands one to its provider, then reads that account again. What the provider does not take
-    /// goes back as it was, and a toast says why.
-    func sendCalendarChange(_ id: CalendarChange.ID) async {
-        guard let host, let index = calendar.changes.firstIndex(where: { $0.id == id }), !calendar.changes[index].isSending else { return }
+    private func sendCalendarChange(_ id: CalendarChange.ID) async {
+        await handOver(id)?.value
+        await readChangedCalendars()
+    }
+
+    /// Starts handing one over, after every earlier change to the same event or its series: the
+    /// provider has them in the order they were made.
+    @discardableResult
+    private func handOver(_ id: CalendarChange.ID) -> Task<Void, Never>? {
+        if let sending = calendar.sending[id] { return sending }
+        guard let index = calendar.changes.firstIndex(where: { $0.id == id }) else { return nil }
+        let change = calendar.changes[index]
+        let before = calendar.changes[..<index].filter { $0.touches(change) }.compactMap { handOver($0.id) }
+        let task = Task {
+            for one in before { await one.value }
+            await self.ask(for: id)
+            self.calendar.sending[id] = nil
+        }
+        calendar.sending[id] = task
+        return task
+    }
+
+    /// Asks its provider for one. What it does not take goes back as it was, and a toast says why.
+    private func ask(for id: CalendarChange.ID) async {
+        // Taken back while it waited for its turn.
+        guard let host, let index = calendar.changes.firstIndex(where: { $0.id == id }) else { return }
         calendar.changes[index].isSending = true
         let change = calendar.changes[index]
         nextRevision(change.account)
-        calendar.reading.remove(change.account)
         var refused: CalendarError?
         var saved: CalendarEvent?
         do throws(CalendarError) {
@@ -134,8 +170,8 @@ extension AppModel {
         }
         // What was read meanwhile may not have it.
         nextRevision(change.account)
-        calendar.reading.remove(change.account)
         calendar.changes.removeAll { $0.id == id }
+        calendar.changed.insert(change.account)
         if refused == nil, var events = calendar.agendas[change.account]?.events {
             events = change.applied(to: events)
             if let saved {
@@ -149,21 +185,47 @@ extension AppModel {
         if let refused {
             show(Toast(icon: .alert, text: refused.changeWords, duration: Toast.telling))
             if case .SignedOut = refused { calendar.troubles[change.account] = refused }
+        } else if let saved, let words = leftOut(of: saved, asked: change) {
+            show(Toast(icon: .alert, text: words, duration: Toast.telling))
         }
-        await readCalendar(change.account)
+    }
+
+    /// Whom the provider did not invite, though the change asked for it, or could not write to.
+    private func leftOut(of saved: CalendarEvent, asked change: CalendarChange) -> String? {
+        guard let draft = change.draft, let account = calendar.accounts.first(where: { $0.id == change.account }) else { return nil }
+        let same = { (one: String, other: String) in one.caseInsensitiveCompare(other) == .orderedSame }
+        let told = change.event?.guests.filter(\.unreached) ?? []
+        let guests = draft.guests.filter { guest in
+            !same(guest.email, account.email) && !same(guest.email, saved.organizer?.email ?? "") && !told.contains { same($0.email, guest.email) }
+        }
+        let missing = guests.filter { guest in !saved.guests.contains { same($0.email, guest.email) } }
+        if !missing.isEmpty { return String(localized: "\(account.service.name) did not invite \(missing.map(\.shownName).formatted(.list(type: .and))).") }
+        let unreached = guests.filter { guest in saved.guests.contains { same($0.email, guest.email) && $0.unreached } }
+        guard !unreached.isEmpty else { return nil }
+        return String(localized: "\(account.service.name) could not write to \(unreached.map(\.shownName).formatted(.list(type: .and))).")
     }
 
     // MARK: Another time
 
+    /// The mail account that writes for an event's calendar: the one with its address, else the
+    /// only one with an alias of it.
+    func sender(for event: CalendarEvent) -> Account.ID? {
+        guard let own = calendar.accounts.first(where: { $0.id == event.accountId })?.email else { return nil }
+        if let account = accounts.first(where: { $0.email.caseInsensitiveCompare(own) == .orderedSame }) { return account.id }
+        let others = accounts.filter { $0.alias(own) != nil }
+        return others.count == 1 ? others[0].id : nil
+    }
+
     /// An email to who invited, asking for another time, in the composer: the user reads it and
-    /// sends it. The invitation waits for an answer meanwhile.
-    func ask(for time: TimeStretch, of event: CalendarEvent) async {
-        guard let host = event.host else { return }
-        let own = calendar.accounts.first { $0.id == event.accountId }?.email
-        guard let from = accounts.first(where: { account in own.map(account.isAddress) == true })?.id ?? defaultFrom else { return }
+    /// sends it. The invitation waits for an answer meanwhile. `chosen`: the account the user
+    /// picked to write from, when none has the calendar's address (`sender(for:)`).
+    func ask(for time: TimeStretch, of event: CalendarEvent, from chosen: Account.ID? = nil) async {
+        let own = sender(for: event)
+        guard let host = event.host, let from = own ?? chosen, let account = account(from) else { return }
         let composer = Composer(kind: .new, from: from)
-        composer.alias = account(from)?.alias(own) ?? account(from)?.newMessageAlias
-        composer.applyAlwaysBcc(account(from)?.alwaysBcc ?? [])
+        // Exactly the address invited: the account's own has no alias.
+        composer.alias = own == nil ? account.newMessageAlias : account.alias(calendar.accounts.first { $0.id == event.accountId }?.email)
+        composer.applyAlwaysBcc(account.alwaysBcc)
         composer.to = [host.email]
         composer.subject = String(localized: "Could we move \(Self.eventTitle(event.title))?")
         let text = Self.askingWords(for: time, of: event, to: host)

@@ -60,7 +60,7 @@ struct EventSheet: View {
             }
             .padding(.top, 16)
         }
-        if let host = event.host, event.answer != nil, app.calendar.calendar(of: event)?.answers == true {
+        if let host = event.host, app.canAnswer(event) {
             Text("\(host.shownName) invites you")
                 .nimbraText(.subhead)
                 .foregroundStyle(Color.textTertiary)

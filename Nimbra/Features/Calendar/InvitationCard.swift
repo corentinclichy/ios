@@ -11,7 +11,7 @@ struct InvitationCard: View {
     @State private var invite: CalendarInvite?
     @State private var isLookedUp = false
     @State private var proposing: Proposal?
-    @State private var asking: (time: TimeStretch, event: CalendarEvent)?
+    @State private var asking: (time: TimeStretch, event: CalendarEvent, from: Account.ID?)?
     /// Search is a sheet over the calendar's page: the day opens over it.
     @State private var showsDay = false
 
@@ -36,11 +36,11 @@ struct InvitationCard: View {
         .task(id: file) {
             guard let file, invite == nil, let read = await app.invitation(in: file, of: thread), read.asks else { return }
             invite = read
-            await app.lookUp(read, in: thread.account, cameAt: message.date)
+            await app.lookUp(read, in: message, of: thread.account)
             isLookedUp = true
         }
         .sheet(item: $proposing, onDismiss: ask) { proposal in
-            OtherTimesSheet(event: proposal.event) { asking = ($0, proposal.event) }
+            OtherTimesSheet(event: proposal.event) { asking = ($0, proposal.event, $1) }
         }
         .fullScreenCover(isPresented: $showsDay) {
             CalendarPage {
@@ -51,18 +51,17 @@ struct InvitationCard: View {
     }
 
     private func card(_ invite: CalendarInvite) -> some View {
-        let event = app.event(for: invite, in: thread.account)
-        // One to every time of a repeating meeting keeps the email's own.
-        let known = event.flatMap { $0.series == nil || invite.recurrence != nil ? $0 : nil }
+        // Once it is found, all that is said is the calendar's: the email could say anything.
+        let event = app.event(for: invite, in: message, of: thread.account)
         return VStack(alignment: .leading, spacing: 0) {
-            Text(verbatim: AppModel.eventTitle(known?.title ?? invite.title))
+            Text(verbatim: AppModel.eventTitle(event?.title ?? invite.title))
                 .nimbraText(.headline)
                 .foregroundStyle(Color.textPrimary)
-            Text(verbatim: known.map(CalendarWords.when) ?? invite.when)
+            Text(verbatim: event.map(CalendarWords.when) ?? invite.when)
                 .nimbraText(.subhead)
                 .foregroundStyle(Color.textPrimary)
                 .padding(.top, 4)
-            if let place = known?.place ?? invite.location, !place.isEmpty {
+            if let place = event?.place ?? invite.location, !place.isEmpty {
                 Text(verbatim: place)
                     .nimbraText(.subhead)
                     .foregroundStyle(Color.textTertiary)
@@ -71,7 +70,7 @@ struct InvitationCard: View {
             }
             if let event {
                 answers(event, times: invite.recurrence == nil ? .all : .this)
-            } else if app.calendar.isRead, !isConnected {
+            } else if app.calendar.isRead, !isConnected(invite) {
                 Text("Connect your calendar to see if you’re free, and to answer.")
                     .nimbraText(.subhead)
                     .foregroundStyle(Color.textTertiary)
@@ -90,16 +89,22 @@ struct InvitationCard: View {
     }
 
     /// The calendar of the address it came to is connected.
-    private var isConnected: Bool {
-        guard let mail = app.account(thread.account) else { return false }
-        return app.calendar.accounts.contains { mail.isAddress($0.email) }
+    private func isConnected(_ invite: CalendarInvite) -> Bool {
+        // Which address that is cannot be told: connecting one would not help.
+        app.invited(by: invite, in: message, of: thread.account) == nil || !app.calendars(for: invite, in: message, of: thread.account).isEmpty
     }
 
     @ViewBuilder
     private func answers(_ event: CalendarEvent, times: EventTimes) -> some View {
         let isOver = event.end.date <= app.clock.now()
         if !isOver { FreeLine(event: event).padding(.top, 4) }
-        if app.calendar.calendar(of: event)?.answers == true {
+        if event.series != nil {
+            Text(times == .all ? "This meeting repeats. Your answer is for every time." : "This meeting repeats. Your answer is for this time only.")
+                .nimbraText(.footnote)
+                .foregroundStyle(Color.textTertiary)
+                .padding(.top, 6)
+        }
+        if app.canAnswer(event) {
             EventAnswers(event: event, times: event.series == nil ? .this : times)
                 .padding(.top, 14)
         }
@@ -135,6 +140,6 @@ struct InvitationCard: View {
     private func ask() {
         guard let asking else { return }
         self.asking = nil
-        Task { await app.ask(for: asking.time, of: asking.event) }
+        Task { await app.ask(for: asking.time, of: asking.event, from: asking.from) }
     }
 }

@@ -18,6 +18,8 @@ struct EventForm: View {
     @State private var calendar: String?
     @State private var asks: (draft: EventDraft, times: [EventTimes])?
     @State private var isSaving = false
+    /// There was no network to save it: what was typed stays.
+    @State private var isOffline = false
     /// One a form, so a tap too many makes one event.
     @State private var key = newEventKey()
     @FocusState private var isTyping: Bool
@@ -71,6 +73,9 @@ struct EventForm: View {
                     }
                     PrimaryButton(button, action: save)
                         .disabled(isSaving || chosen == nil)
+                    if isOffline, !app.hasNetwork {
+                        GroupFootnote(Text(verbatim: CalendarError.Offline.changeWords).foregroundStyle(Color.accentAmber))
+                    }
                     if chosen == nil {
                         GroupFootnote("None of your calendars can take a new event.")
                     }
@@ -143,14 +148,11 @@ struct EventForm: View {
     }
 
     private var free: some View {
-        let clash = app.calendar.book.clashes(from: day, to: end, moving: event).first
-        return VStack(alignment: .leading, spacing: 2) {
+        VStack(alignment: .leading, spacing: 2) {
             Text(verbatim: "\(CalendarWords.dayTitle(day)), \(CalendarWords.time(day)) – \(CalendarWords.time(end))")
                 .nimbraText(.subhead)
                 .foregroundStyle(Color.textSecondary)
-            Text(verbatim: clash.map { FreeLine.conflict(with: $0, in: app.calendar.book) } ?? String(localized: "You’re free then"))
-                .nimbraText(.subheadMedium)
-                .foregroundStyle(clash == nil ? Color.accentMint : Color.accentRose)
+            FreeWords(start: day, end: end, moving: event)
         }
         .padding(.horizontal, 4)
         .accessibilityElement(children: .combine)
@@ -245,6 +247,8 @@ struct EventForm: View {
 
     private func save() {
         guard !isSaving, let chosen else { return }
+        isOffline = !app.hasNetwork
+        guard !isOffline else { return }
         let draft = draft
         guard let event else {
             dismiss()

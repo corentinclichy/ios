@@ -15,7 +15,7 @@ struct CalendarPage: View {
     /// Which way the day shown last moved.
     @State private var goesBack = false
     /// The time picked to ask for, once its sheet has gone.
-    @State private var asking: (time: TimeStretch, event: CalendarEvent)?
+    @State private var asking: (time: TimeStretch, event: CalendarEvent, from: Account.ID?)?
 
     private var state: CalendarState { app.calendar }
 
@@ -50,7 +50,7 @@ struct CalendarPage: View {
             case .event(let key): EventSheet(key: key, edit: { self.sheet = .edit($0) }, propose: { self.sheet = .otherTimes($0) })
             case .new(let start): EventForm(start: start)
             case .edit(let event): EventForm(event: event)
-            case .otherTimes(let event): OtherTimesSheet(event: event) { asking = ($0, event) }
+            case .otherTimes(let event): OtherTimesSheet(event: event) { asking = ($0, event, $1) }
             case .calendars: CalendarsSheet()
             }
         }
@@ -85,7 +85,7 @@ struct CalendarPage: View {
         if !state.isKnown {
             CalendarLoading()
         } else {
-            if entries.isEmpty {
+            if entries.isEmpty, app.knowsCalendar(state.day, state.day) {
                 Text("Nothing planned. Tap an hour to add an event.")
                     .nimbraText(.subhead)
                     .foregroundStyle(Color.textTertiary)
@@ -150,7 +150,7 @@ struct CalendarPage: View {
             if !app.windowToasts.isEmpty { ToastStack(bottomGap: 0, maxWidth: 560) }
             if isConnected {
                 Group {
-                    if let event = app.openInvitation {
+                    if let event = app.openInvitation, app.canAnswer(event) {
                         AnswerBar(event: event)
                     } else {
                         CalendarBar(isOnToday: state.day == app.today && month == nil, today: today, add: add)
@@ -182,6 +182,6 @@ struct CalendarPage: View {
     private func askForAnotherTime() {
         guard let asking else { return }
         self.asking = nil
-        Task { await app.ask(for: asking.time, of: asking.event) }
+        Task { await app.ask(for: asking.time, of: asking.event, from: asking.from) }
     }
 }

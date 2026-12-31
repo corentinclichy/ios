@@ -5,7 +5,7 @@ import NimbraCore
 /// Events and calendars for the calendar's tests, on Tuesday 15 December 2026.
 nonisolated enum CalendarFixture {
     static let today = day(15)
-    static let google = CalendarAccount(id: "c1", service: .google, email: "me@example.com")
+    static let google = CalendarAccount(id: "c1", service: .google, email: "me@example.com", server: nil)
 
     static func day(_ day: Int, month: Int = 12) -> Date {
         Calendar.days.date(from: DateComponents(year: 2026, month: month, day: day)) ?? .distantPast
@@ -34,8 +34,8 @@ nonisolated enum CalendarFixture {
         )
     }
 
-    static func agenda(_ events: [CalendarEvent], account: String = "c1", calendars: [CalendarInfo]? = nil) -> CalendarAgenda {
-        CalendarAgenda(accountId: account, calendars: calendars ?? [calendar(account: account)], events: events, knownMonths: [], isWhole: true)
+    static func agenda(_ events: [CalendarEvent], account: String = "c1", calendars: [CalendarInfo]? = nil, months: ClosedRange<Date> = day(1, month: 11)...day(80)) -> CalendarAgenda {
+        CalendarAgenda(accountId: account, calendars: calendars ?? [calendar(account: account)], events: events, knownMonths: CalendarDay.months(months.lowerBound, months.upperBound), isWhole: true)
     }
 
     static func book(_ events: [CalendarEvent], calendars: [CalendarInfo]? = nil, changes: [CalendarChange] = []) -> CalendarBook {

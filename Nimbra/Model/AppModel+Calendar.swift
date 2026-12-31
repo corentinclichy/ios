@@ -50,10 +50,14 @@ extension AppModel {
         showDay(day)
     }
 
-    /// The invitation the day was opened for, as it is now.
+    /// The invitation the day was opened for, as the page shows it now; nil when that is only
+    /// Busy.
     var openInvitation: CalendarEvent? {
-        calendar.invitation.flatMap { key in calendar.book.events.first { $0.key == key } }
+        calendar.invitation.flatMap(calendar.book.entry).flatMap { $0.isBusy ? nil : $0.event }
     }
+
+    /// Its calendar takes an answer from here.
+    func canAnswer(_ event: CalendarEvent) -> Bool { event.answer != nil && calendar.calendar(of: event)?.answers == true }
 
     /// Invitations still to answer.
     var calendarWaiting: Int { calendar.book.waiting(after: clock.now()).count }
@@ -95,13 +99,17 @@ extension AppModel {
             calendar.accounts = kept.0
             calendar.isRead = true
             calendar.span = span
-            for agenda in kept.1 { calendar.agendas[agenda.accountId] = agenda }
+            for agenda in kept.1 {
+                calendar.agendas[agenda.accountId] = agenda.over(calendar.agendas[agenda.accountId], from: span.lowerBound, to: span.upperBound)
+            }
             arrangeCalendar()
         }
         await withTaskGroup(of: Void.self) { group in
             for account in calendar.accounts {
                 let isFresh = calendar.readAt[account.id].map { clock.now().timeIntervalSince($0) < Self.freshFor } ?? false
-                if again || isNew || !isFresh { group.addTask { await self.readCalendar(account.id) } }
+                if again || isNew { group.addTask { await self.readCalendar(account.id) } }
+                else if let reading = calendar.reads[account.id] { group.addTask { _ = await reading.value } }
+                else if !isFresh { group.addTask { await self.readCalendar(account.id) } }
             }
         }
     }
@@ -119,33 +127,74 @@ extension AppModel {
         return from...to
     }
 
-    /// Reads an account at its provider. An answer that a later change or reading overtook is
-    /// left out.
-    func readCalendar(_ account: String) async {
-        guard let host, let span = calendar.span else { return }
+    /// Reads an account at its provider, for the months around the day shown or for `others`.
+    /// An answer that a later change or reading overtook is left out.
+    @discardableResult
+    func readCalendar(_ account: String, others: ClosedRange<Date>? = nil) async -> CalendarReading {
+        guard let host, let span = others ?? calendar.span else { return .failed }
         let revision = nextRevision(account)
-        calendar.reading.insert(account)
-        do throws(CalendarError) {
-            let agenda = try await host.calendar {
-                try $0.refreshEvents(accountId: account, from: CalendarDay(span.lowerBound), to: CalendarDay(span.upperBound))
+        let read = Task { () -> CalendarReading in
+            let result: Result<CalendarAgenda, CalendarError>
+            do throws(CalendarError) {
+                result = .success(try await host.calendar {
+                    try $0.refreshEvents(accountId: account, from: CalendarDay(span.lowerBound), to: CalendarDay(span.upperBound))
+                })
+            } catch {
+                result = .failure(error)
             }
-            guard calendar.revisions[account] == revision else { return }
-            calendar.agendas[account] = agenda
-            calendar.troubles[account] = nil
-            calendar.readAt[account] = agenda.isWhole ? clock.now() : nil
-            arrangeCalendar()
-        } catch {
-            guard calendar.revisions[account] == revision else { return }
-            calendar.troubles[account] = error
+            guard self.calendar.revisions[account] == revision else { return .overtaken }
+            self.calendar.reads[account] = nil
+            switch result {
+            case .success(let agenda):
+                self.calendar.agendas[account] = agenda.over(self.calendar.agendas[account], from: span.lowerBound, to: span.upperBound)
+                self.calendar.troubles[account] = nil
+                if others == nil { self.calendar.readAt[account] = agenda.isWhole ? self.clock.now() : nil }
+                self.arrangeCalendar()
+                return .taken
+            case .failure(let error):
+                self.calendar.troubles[account] = error
+                return .failed
+            }
         }
-        calendar.reading.remove(account)
+        calendar.reads[account] = read
+        return await read.value
     }
 
     /// What is on its way for the account is out of date from now on.
     @discardableResult
     func nextRevision(_ account: String) -> Int {
+        calendar.reads[account] = nil
         calendar.revisions[account, default: 0] += 1
         return calendar.revisions[account] ?? 0
+    }
+
+    /// Whether every account was read for the months of these dates: only then is a time with
+    /// nothing in it free.
+    func knowsCalendar(_ from: Date, _ to: Date) -> Bool {
+        calendar.accounts.allSatisfy { calendar.agendas[$0.id]?.knows(from, to) == true }
+    }
+
+    /// Reads the months of these dates where they are not known, in every account.
+    func learnCalendar(_ from: Date, _ to: Date) async {
+        if !calendar.isRead { await loadCalendar() }
+        guard from <= to else { return }
+        await withTaskGroup(of: Void.self) { group in
+            for account in calendar.accounts { group.addTask { await self.learnCalendar(account.id, from, to) } }
+        }
+    }
+
+    private func learnCalendar(_ account: String, _ from: Date, _ to: Date) async {
+        for _ in 0..<4 {
+            guard calendar.agendas[account]?.knows(from, to) != true else { return }
+            // The one under way may bring them, and would be lost.
+            if let reading = calendar.reads[account] {
+                _ = await reading.value
+            } else if case .overtaken = await readCalendar(account, others: from...to) {
+                continue
+            } else {
+                return
+            }
+        }
     }
 
     /// Arranges what the page shows again: after a reading, a change, another Space.
@@ -164,7 +213,6 @@ extension AppModel {
         calendar.agendas[info.accountId]?.calendars[index].shown = shown
         // One being read has it as it was.
         nextRevision(info.accountId)
-        calendar.reading.remove(info.accountId)
         arrangeCalendar()
         do throws(CalendarError) {
             try await host.calendar { try $0.setCalendarShown(accountId: info.accountId, calendarId: info.id, shown: shown) }
@@ -252,23 +300,44 @@ extension AppModel {
         calendar.accounts.removeAll { $0.id == account }
         calendar.agendas[account] = nil
         calendar.troubles[account] = nil
-        calendar.reading.remove(account)
+        calendar.changed.remove(account)
         calendar.readAt[account] = nil
         arrangeCalendar()
     }
 
     // MARK: Invitations in emails
 
-    /// The user's own copy of an invitation, in the calendar of the address its email came to:
-    /// an answer to another would go out in another name. Nil when it is in several.
-    func event(for invite: CalendarInvite, in account: Account.ID) -> CalendarEvent? {
-        guard !invite.uid.isEmpty, let mail = self.account(account) else { return nil }
-        let own = calendar.accounts.filter { mail.isAddress($0.email) }.map(\.id)
-        let copies = calendar.book.events.filter { event in
+    /// Which address of the mail account an invitation was sent to: the one it invites, else the
+    /// one its email is to. Nil when that is none, or could be several.
+    func invited(by invite: CalendarInvite, in message: Message, of account: Account.ID) -> String? {
+        guard let mail = self.account(account) else { return nil }
+        let own = Set(mail.addresses.map { $0.lowercased() })
+        let asked = own.intersection(invite.attendees.map { $0.lowercased() })
+        if asked.count == 1 { return asked.first }
+        let received = (asked.isEmpty ? own : asked).intersection((message.to + message.cc).map { $0.email.lowercased() })
+        return received.count == 1 ? received.first : nil
+    }
+
+    /// The calendar accounts of the address an invitation was sent to: an answer from another
+    /// would go out in another name.
+    func calendars(for invite: CalendarInvite, in message: Message, of account: Account.ID) -> [CalendarAccount] {
+        guard let address = invited(by: invite, in: message, of: account) else { return [] }
+        return calendar.accounts.filter { $0.email.lowercased() == address }
+    }
+
+    /// The user's own copy of an invitation, from the same organizer, in the calendar it was sent
+    /// to. Nil when it is in several that can answer.
+    func event(for invite: CalendarInvite, in message: Message, of account: Account.ID) -> CalendarEvent? {
+        guard !invite.uid.isEmpty, let organizer = invite.organizer?.lowercased() else { return nil }
+        let own = calendars(for: invite, in: message, of: account).map(\.id)
+        var copies = calendar.book.events.filter { event in
             event.uid == invite.uid && own.contains(event.accountId) && event.answer != nil
+                && event.organizer?.email.lowercased() == organizer
                 && (invite.recurrence == nil || invite.recurrence == (event.original ?? event.start).date)
         }
-        guard Set(copies.map(\.accountId)).count == 1 else { return nil }
+        let answerable = copies.filter(canAnswer)
+        if !answerable.isEmpty { copies = answerable }
+        guard Set(copies.map { [$0.accountId, $0.calendarId] }).count == 1 else { return nil }
         let now = clock.now()
         return copies.min { ($0.end.date <= now ? 1 : 0, $0.start.date) < ($1.end.date <= now ? 1 : 0, $1.start.date) }
     }
@@ -300,13 +369,20 @@ extension AppModel {
 
     /// Reads the calendars for an invitation that came after they were last read, or is
     /// further than the months read.
-    func lookUp(_ invite: CalendarInvite, in account: Account.ID, cameAt date: Date) async {
-        guard let mail = self.account(account) else { return }
+    func lookUp(_ invite: CalendarInvite, in message: Message, of account: Account.ID) async {
         await loadCalendar()
-        guard event(for: invite, in: account) == nil, invite.end > clock.now() else { return }
-        for own in calendar.accounts where mail.isAddress(own.email) && !calendar.reading.contains(own.id) {
-            if let read = calendar.readAt[own.id], read > date { continue }
-            await readCalendar(own.id)
+        guard event(for: invite, in: message, of: account) == nil, invite.end > clock.now() else { return }
+        let months = invite.start...max(invite.start, invite.end)
+        for own in calendars(for: invite, in: message, of: account) {
+            let isShown = calendar.span.map { $0.contains(months.lowerBound) && $0.contains(months.upperBound) } ?? false
+            if isShown {
+                if let read = calendar.readAt[own.id], read > message.date { continue }
+                await readCalendar(own.id)
+            } else {
+                // What is read around the day shown is not to be lost for it.
+                if let reading = calendar.reads[own.id] { _ = await reading.value }
+                await readCalendar(own.id, others: months)
+            }
         }
     }
 }

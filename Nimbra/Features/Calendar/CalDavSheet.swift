@@ -1,10 +1,12 @@
 import NimbraCore
 import SwiftUI
 
-/// What the sheet starts with: the address of the mail account to connect, when it is one's.
+/// What the sheet starts with: the address of the mail account to connect, when it is one's, or
+/// the name and the server of the account to sign in to again.
 struct CalDavStart: Identifiable {
     let id = UUID()
     var user = ""
+    var server = ""
 }
 
 /// Connects the calendars of iCloud, Fastmail, Nextcloud or another CalDAV server with a
@@ -17,6 +19,9 @@ struct CalDavSheet: View {
     @State private var user = ""
     @State private var password = ""
     @State private var server = ""
+    /// The server filled in for a name, not typed: it is not another name's, whose password is
+    /// not to go there.
+    @State private var filled: (server: String, user: String)?
     @State private var showsPassword = false
     @State private var isConnecting = false
     @State private var trouble: String?
@@ -79,10 +84,19 @@ struct CalDavSheet: View {
         .presentationBackground(Color.surfaceRaised)
         .presentationDragIndicator(.visible)
         .interactiveDismissDisabled(isConnecting)
+        .onChange(of: user, clearFilled)
         .onAppear {
             user = start.user
+            server = start.server
+            if !server.isEmpty { filled = (server, user) }
             if !user.isEmpty { focus = .hidden }
         }
+    }
+
+    private func clearFilled() {
+        guard let filled, filled.user != user else { return }
+        if server == filled.server { server = "" }
+        self.filled = nil
     }
 
     private func connect() {
@@ -95,7 +109,10 @@ struct CalDavSheet: View {
             guard let error else { return dismiss() }
             withAnimation(.smooth) { trouble = error.signInWords }
             // Typed in, a second tap says that the server is theirs.
-            if case .Elsewhere(let found) = error { server = found }
+            if case .Elsewhere(let found) = error {
+                server = found
+                filled = (found, user)
+            }
         }
     }
 }
