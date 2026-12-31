@@ -33,8 +33,11 @@ extension AppModel {
         [settingsToast == nil ? toast : nil, heldSendToasts.last].compactMap(\.self)
     }
 
-    /// What the Undo key runs: the newest toast's action, or the held message's under it.
-    var newestToastAction: Toast.Action? { toast?.action ?? heldSendToasts.last?.action }
+    /// What the Undo key runs: the newest toast's Undo, or the held message's under it. Never Open.
+    var newestToastAction: Toast.Action? {
+        if let action = toast?.action, action.isUndo { return action }
+        return heldSendToasts.last?.action
+    }
 }
 
 extension MailError {
