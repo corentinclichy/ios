@@ -212,16 +212,9 @@ struct SearchView: View {
 
     private var foot: some View {
         VStack(spacing: 6) {
-            if let toast = app.windowToast {
-                ToastView(toast: toast, bottomGap: 0) { action in
-                    Task {
-                        await app.run(action)
-                        // What Undo brought back is found again.
-                        attempt += 1
-                    }
-                }
-                .id(toast.id)
-                .transition(.move(edge: .bottom).combined(with: .opacity))
+            if !app.windowToasts.isEmpty {
+                // What Undo brought back is found again.
+                ToastStack(bottomGap: 0) { attempt += 1 }
             }
             if shelf == nil {
                 if isTyping, search.isEmpty, !app.shownRecentSearches.isEmpty {
@@ -249,7 +242,7 @@ struct SearchView: View {
         .padding(.top, 6)
         .padding(.bottom, 10)
         .background(Color.bgList)
-        .animation(reduceMotion ? nil : .smooth(duration: 0.25), value: app.windowToast)
+        .animation(reduceMotion ? nil : .smooth(duration: 0.25), value: app.windowToasts)
     }
 
     /// The shelves, all in sight: the arrow leaves Search.
