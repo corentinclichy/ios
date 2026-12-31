@@ -12,6 +12,11 @@ extension AppModel {
         isNimbraLink(text: url.absoluteString)
     }
 
+    /// Opens one of Nimbra's own links: a widget's (`openWidgetLink`), else an email's.
+    func openNimbraLink(_ link: URL) {
+        if WidgetLink(link) != nil { openWidgetLink(link) } else { openMessageLink(link) }
+    }
+
     /// Opens the conversation of the email `link` names, from another app or a message:
     /// looked for in every account that is on. Says so when none has it, and when the link
     /// is not one this version reads (a newer Nimbra's). A second link takes over from one
@@ -31,7 +36,7 @@ extension AppModel {
     /// The link that started the app, now that its accounts are listed.
     func openWaitingLink() {
         guard let link = waitingLink else { return }
-        openMessageLink(link)
+        openNimbraLink(link)
     }
 
     private func findLinked(_ link: URL) async {
@@ -60,7 +65,7 @@ extension AppModel {
 
     /// Shows a linked thread as a tapped notification's is shown, its row read first when it
     /// is not listed.
-    private func openLinked(_ id: MailThread.ID) async {
+    func openLinked(_ id: MailThread.ID) async {
         if thread(id) == nil {
             let row = await engine(for: id.account, report: true) { try $0.threadSummary(accountId: id.account, threadId: id.thread) }
             guard !Task.isCancelled else { return }

@@ -1,0 +1,91 @@
+import Foundation
+
+/// What the Home Screen widgets show, written by the app whenever it changes
+/// (`AppModel+Widgets`): a widget opens no engine and asks no server. Kept in the shared
+/// Keychain, as `PushSnapshot` is, as it names people and subjects: never in a file.
+nonisolated struct WidgetSnapshot: Codable, Equatable, Sendable {
+    nonisolated struct Account: Codable, Equatable, Sendable, Identifiable {
+        let id: String
+        /// As the app's lists have it, for VoiceOver.
+        let name: String
+        /// With room in a small widget, and what tells it apart without colours.
+        let short: String
+        let letter: String
+        var unread: Int
+        /// `#rrggbb`; nil with one account, which has no other to be told from.
+        var color: String?
+    }
+
+    nonisolated struct Conversation: Codable, Equatable, Sendable, Identifiable {
+        nonisolated struct ID: Codable, Hashable, Sendable {
+            let account: String
+            let thread: String
+        }
+
+        let id: ID
+        let sender: String
+        /// Empty for mail that may have come encrypted: only who wrote it shows.
+        let subject: String
+        let date: Date
+        let isUnread: Bool
+        let initials: String
+        /// The two colours behind the initials.
+        let tone: [String]
+    }
+
+    /// Done was tapped on a conversation: it has left the widgets, and is archived a little
+    /// later, for Undo to only have to let go of it (`AppModel.widgetPressed`).
+    nonisolated struct Held: Codable, Equatable, Sendable {
+        let id: Conversation.ID
+        let sender: String
+        let isUnread: Bool
+        let since: Date
+
+        /// How long Undo is offered, and how long the change is held: longer, as iOS may be a
+        /// little late to take Undo off.
+        static let undoLasts: TimeInterval = 6
+        static let lasts: TimeInterval = 8
+    }
+
+    /// Unread mail in the accounts below, as the app icon's badge counts it.
+    var unread = 0
+    /// In the app's order, without those kept off the badge or signed out.
+    var accounts: [Account] = []
+    /// The newest of every account, newest first: more than a widget has room for, so that the
+    /// next one is there as one leaves.
+    var conversations: [Conversation] = []
+    /// When the newest conversation each account had here came, by id, also once it is done:
+    /// an account keeps its place in the Inbox widget until new mail comes.
+    var newest: [String: Date] = [:]
+    var held: Held?
+
+    /// As the widgets show it: without the conversation held.
+    var shown: WidgetSnapshot {
+        guard let held else { return self }
+        return without(held.id, isUnread: held.isUnread)
+    }
+
+    /// Without a conversation done from a widget, and what it counted for.
+    func without(_ id: Conversation.ID, isUnread: Bool) -> WidgetSnapshot {
+        var left = self
+        left.conversations.removeAll { $0.id == id }
+        guard isUnread else { return left }
+        left.unread = max(0, unread - 1)
+        if let index = accounts.firstIndex(where: { $0.id == id.account }) {
+            left.accounts[index].unread = max(0, accounts[index].unread - 1)
+        }
+        return left
+    }
+
+    /// Its own service, apart from what push keeps.
+    static let service = "com.riangle.nimbra.widgets"
+    private static let item = "snapshot"
+
+    static func load(from secrets: any SharedSecrets) -> WidgetSnapshot? {
+        secrets.data(item).flatMap { try? JSONDecoder().decode(WidgetSnapshot.self, from: $0) }
+    }
+
+    static func save(_ snapshot: WidgetSnapshot?, to secrets: any SharedSecrets) {
+        secrets.set(snapshot.flatMap { try? JSONEncoder().encode($0) }, for: item)
+    }
+}

@@ -28,6 +28,8 @@ extension AppModel {
         unreadableReasons = [:]
         remoteImages = [:]
         contactsLearnt = []
+        // MARK: Widgets: they name people and subjects.
+        widgetStore.show(nil)
         accountPhotos = [:]
         everyPerAccount = [:]
         allInboxesParts = [:]
