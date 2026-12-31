@@ -154,6 +154,7 @@ extension AppModel {
         if !chosenPictures.contains(id) { accountPhotos[id] = nil }
         await loadStorage()
         // MARK: Widgets
+        forgetWidgetMail(of: id)
         await updateWidgets()
         if accountID == id || showsEveryAccount { await showInbox() }
         return true

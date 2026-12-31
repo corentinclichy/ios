@@ -103,6 +103,7 @@ extension AppModel {
             await showInbox()
         }
         // MARK: Widgets: nothing of its mail stays in them.
+        forgetWidgetMail(of: id)
         await updateWidgets()
     }
 

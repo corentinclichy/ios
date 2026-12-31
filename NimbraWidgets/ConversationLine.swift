@@ -54,8 +54,6 @@ struct ConversationLine: View {
         }
         .lineLimit(1)
         .frame(maxHeight: .infinity)
-        // Hidden on a locked iPhone, where the widgets can be looked at too.
-        .privacySensitive()
         .accessibilityElement(children: .ignore)
         .accessibilityLabel(spoken)
     }

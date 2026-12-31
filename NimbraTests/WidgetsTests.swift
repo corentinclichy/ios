@@ -62,7 +62,6 @@ struct WidgetsTests {
     @Test func aMutedAccountIsLeftOut() async {
         let app = await signedIn(twoInboxes())
         await app.setNotifies(false, for: "i1")
-        await app.updateWidgets()
         #expect(threads(app) == ["a", "c"])
         #expect(app.widgetStore.snapshot?.accounts.map(\.id) == ["g1"])
     }
@@ -142,7 +141,80 @@ struct WidgetsTests {
         #expect(app.widgetStore.snapshot == nil)
     }
 
+    @Test func aKeyRemovedKeepsWhatItDecryptedHidden() async {
+        let engine = twoInboxes()
+        engine.state.withLock { state in
+            state.ownKeys["g1"] = SecurityFixture.key("own")
+            state.kept["a"] = NimbraCore.MailThread(id: "a", messages: [
+                SecurityFixture.message(security: SecurityFixture.security(nil, .decrypted), protectedSubject: "Offer"),
+            ])
+        }
+        let app = await signedIn(engine)
+        engine.state.withLock { $0.ownKeys["g1"] = nil }
+        await app.updateWidgets()
+        // `c` is not kept here: it may have been decrypted too.
+        #expect(app.widgetStore.snapshot?.conversations.map(\.subject) == ["", "Subject b", ""])
+    }
+
+    @Test func aLookBegunBeforeTheMailWasClearedBringsNothingBack() async {
+        let app = await signedIn(twoInboxes())
+        let look = Task { await app.updateWidgets() }
+        await Task.yield()
+        app.forgetWidgetMail()
+        await look.value
+        #expect(app.widgetStore.snapshot == nil)
+    }
+
+    @Test func anAccountsMailIsForgottenButWhatWasDone() async {
+        let app = await signedIn(twoInboxes())
+        await app.widgetPressed(id("g1", "a"), undoes: false)
+        app.forgetWidgetMail(of: "g1")
+        #expect(threads(app) == ["b"])
+        #expect(app.widgetStore.snapshot?.held?.id == id("g1", "a"))
+    }
+
     // MARK: Done and Undo
+
+    @Test func newMailDoesNotPushOutWhatIsHeld() async {
+        let engine = twoInboxes()
+        let app = await signedIn(engine)
+        await app.widgetPressed(id("g1", "a"), undoes: false)
+        engine.state.withLock { state in
+            let new = (1...9).map { Fixture.row("n\($0)", at: 1000 + Int64($0)) }
+            state.cached[ListingKey(account: "g1", mailbox: .inbox)] = new + [Fixture.row("a", unread: true, at: 300)]
+        }
+        await app.updateWidgets()
+        #expect(app.widgetStore.snapshot?.held?.id == id("g1", "a"))
+        #expect(app.widgetStore.snapshot?.shown.unread == 1)
+        await app.carryOutPress()
+        #expect(engine.calls.contains("apply a done"))
+    }
+
+    @Test func doneIsKeptUntilTheEngineHasTakenIt() async {
+        let engine = twoInboxes()
+        let app = await signedIn(engine)
+        let gate = DispatchSemaphore(value: 0)
+        engine.state.withLock { $0.applyGate = gate }
+        await app.widgetPressed(id("g1", "a"), undoes: false)
+        let carrying = Task { await app.carryOutPress() }
+        #expect(await eventually { app.widgetPressesUnderWay.contains(id("g1", "a")) })
+        #expect(app.widgetStore.snapshot?.leaving.map(\.id) == [id("g1", "a")])
+        #expect(threads(app) == ["b", "c"])
+        gate.signal()
+        await carrying.value
+        #expect(app.widgetStore.snapshot?.leaving.isEmpty == true)
+    }
+
+    @Test func whatAnEndedAppLeftIsDoneTheNextTime() async throws {
+        let engine = twoInboxes()
+        let app = await signedIn(engine)
+        var snapshot = try #require(app.widgetStore.snapshot)
+        snapshot.leaving = [.init(id: id("g1", "a"), sender: "", isUnread: true, since: clock.now)]
+        app.widgetStore.show(snapshot)
+        await app.carryOutLeftPress()
+        #expect(engine.calls.contains("apply a done"))
+        #expect(app.widgetStore.snapshot?.leaving.isEmpty == true)
+    }
 
     @Test func doneLeavesAtOnceAndIsArchivedLater() async throws {
         let engine = twoInboxes()
@@ -224,6 +296,15 @@ struct WidgetsTests {
         app.openNimbraLink(WidgetLink.conversation(id("i1", "b"), replies: false).url)
         await app.openingLink?.value
         #expect(app.notifiedThread?.id == MailThread.ID(account: "i1", thread: "b"))
+    }
+
+    @Test func aTapOnAWidgetAsksForTheInbox() async {
+        let app = await signedIn(twoInboxes())
+        app.showsSettings = true
+        app.openNimbraLink(WidgetLink.inbox.url)
+        await app.openingLink?.value
+        #expect(!app.showsSettings)
+        #expect(app.asksForInbox == 1)
     }
 
     // MARK: Accounts

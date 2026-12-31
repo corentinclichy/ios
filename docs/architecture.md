@@ -204,9 +204,9 @@ store, so the app writes what they show:
   Microsoft push only runs the notification extension, so the widgets have that mail at the next refresh.
 - **Done and Undo** are `WidgetPressIntent`, which iOS runs in the app, started in the background if need be. The
   conversation leaves the widget at once and is archived 8 seconds later, or as another is done or the app comes to
-  the front, so Undo only lets go of it. It is kept in the snapshot meanwhile, so an app that iOS ended does it later.
-- **Encrypted mail**: for an account with a key or a certificate, a subject shows only when the conversation is known
-  to have come in the clear, as in notifications.
+  the front, so Undo only lets go of it. It stays in the snapshot until the engine has taken it, so an app that iOS ended does it later.
+- **Encrypted mail**: a conversation known to have come encrypted never shows its subject. For an account that has, or had, a
+  key or a certificate, it shows only when known to have come in the clear.
 - **Spaces**: with Spaces, the widgets are laid out by Space (`places`), unless set to go by account. Each shows every account, or the Space chosen in Edit Widget (`WidgetSpace`), named in it. The
   snapshot has every Space's accounts, and each widget keeps its own (`of(space:)`). A Space muted or kept off the
   badge shows only in a widget set to it.

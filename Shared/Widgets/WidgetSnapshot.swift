@@ -19,6 +19,8 @@ nonisolated struct WidgetSnapshot: Codable, Equatable, Sendable {
         var space: String?
         /// In a Space muted or kept off the badge: only a widget set to that Space shows it.
         var isAside = false
+        /// It has, or had, a key or a certificate: what is kept of its mail may be decrypted.
+        var mayDecrypt = false
         /// A Space's, by the name the engine keeps; nil for its letter.
         var icon: String?
     }
@@ -75,15 +77,19 @@ nonisolated struct WidgetSnapshot: Codable, Equatable, Sendable {
     /// an account keeps its place in the Inbox widget until new mail comes.
     var newest: [String: Date] = [:]
     var held: Held?
+    /// Done before that, until the engine has taken it: an app that iOS ends goes on with them
+    /// the next time it runs.
+    var leaving: [Held] = []
 
-    /// As the widgets show it: without the conversation held.
-    var shown: WidgetSnapshot {
-        guard let held else { return self }
-        return without(held.id, isUnread: held.isUnread)
-    }
+    var pending: [Held] { leaving + (held.map { [$0] } ?? []) }
+
+    /// As the widgets show it: without the conversations done.
+    var shown: WidgetSnapshot { pending.reduce(self) { $0.without($1.id, isUnread: $1.isUnread) } }
 
     /// Without a conversation done from a widget, and what it counted for.
     func without(_ id: Conversation.ID, isUnread: Bool) -> WidgetSnapshot {
+        // Gone from the inbox, it is not counted any more.
+        guard conversations.contains(where: { $0.id == id }) else { return self }
         var left = self
         left.conversations.removeAll { $0.id == id }
         guard isUnread else { return left }

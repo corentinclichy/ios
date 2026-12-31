@@ -69,8 +69,6 @@ extension AppModel {
         var scheduled = await scheduleBackgroundRefresh()
         if scheduled == nil { scheduled = await scheduleBackgroundRefresh() }
         await loadNotificationSettings()
-        // MARK: Widgets: what a button asked before iOS ended the app.
-        await carryOutLeftPress()
         PushLog.logger.notice("refresh: start, \(self.accounts.count, privacy: .public) accounts, checking already \(self.isCheckingMail, privacy: .public)")
         let work = Task {
             await wakeDueSnoozes()
@@ -80,6 +78,8 @@ extension AppModel {
             // In front, the app says it itself.
             let inBackground = !(isInFront && phase == .signedIn)
             async let sent: Void = catchUpOutbox(inBackground: inBackground)
+            // MARK: Widgets: what a button asked before iOS ended the app.
+            async let left: Void = carryOutLeftPress()
             await checkForNewMail(canAsk: false)
             guard !Task.isCancelled else { return }
             await withdrawReadNotificationsInBackground()
@@ -88,6 +88,7 @@ extension AppModel {
             await listChangedInboxes()
             guard !Task.isCancelled else { return }
             await sent
+            await left
             guard !Task.isCancelled else { return }
             // MARK: Push: renewed when due.
             await syncPush()

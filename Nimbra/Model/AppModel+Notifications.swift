@@ -70,6 +70,8 @@ extension AppModel {
             if let index = allAccounts.firstIndex(where: { $0.id == account }) { allAccounts[index].isMuted = on }
             return
         }
+        // MARK: Widgets: out of them, or back.
+        await updateWidgets()
         await scheduleSnoozeReturns()
         // MARK: Push: on, the account is pushed; off, its push stops.
         await syncPush()

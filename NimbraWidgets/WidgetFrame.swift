@@ -11,7 +11,8 @@ struct WidgetFrame<Inside: View>: View {
     var body: some View {
         Group {
             if let snapshot = entry.snapshot {
-                inside(snapshot)
+                // It names people, accounts and Spaces: hidden on a locked iPhone.
+                inside(snapshot).privacySensitive()
             } else {
                 VStack(alignment: .leading, spacing: 0) {
                     Image("Mark")

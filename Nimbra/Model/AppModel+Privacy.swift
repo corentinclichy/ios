@@ -13,6 +13,7 @@ extension AppModel {
         isClearingKeptMail = true
         defer { isClearingKeptMail = false }
         await stopSearchHub()
+        forgetWidgetMail()
         await engine { engine in
             engine.clearKeptMail()
             try engine.clearAvatarCache()
@@ -29,7 +30,7 @@ extension AppModel {
         remoteImages = [:]
         contactsLearnt = []
         // MARK: Widgets: they name people and subjects.
-        widgetStore.show(nil)
+        forgetWidgetMail()
         accountPhotos = [:]
         everyPerAccount = [:]
         allInboxesParts = [:]

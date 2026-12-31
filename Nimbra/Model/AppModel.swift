@@ -509,8 +509,10 @@ final class AppModel {
     @ObservationIgnored var widgetStore = WidgetStore.system
     /// Goes up with each look at what they show: an older one keeps nothing it brings.
     @ObservationIgnored var widgetRevision = 0
-    /// Conversations done from a widget, on their way to the server.
-    @ObservationIgnored var widgetPressesUnderWay: [WidgetSnapshot.Held] = []
+    /// Conversations done from a widget that this app is archiving now.
+    @ObservationIgnored var widgetPressesUnderWay: Set<WidgetSnapshot.Conversation.ID> = []
+    /// Goes up when a widget's tap asks for the inbox, whatever is open.
+    var asksForInbox = 0
 
     // MARK: Push
 
