@@ -46,6 +46,8 @@ struct PhoneTabBarView: View {
     @GestureState private var isDragging = false
     /// Each account's name, by account id, and every account's ("").
     @State private var accountWidths: [String: CGFloat] = [:]
+    /// The rows of a mixed list name their account in its colour: the column shows the same.
+    @AppStorage(ListLook.accountNamesKey) private var accountNames = ListLook.accountNamesByDefault
     /// The account shown, as wide as it is under its Space's name.
     @State private var shownWidth: CGFloat = 0
     /// The room over the bar.
@@ -157,7 +159,7 @@ struct PhoneTabBarView: View {
             current: spaces.firstIndex { $0.id == app.activeSpace } ?? 0,
             stops: max(app.accountStops.count, 1),
             stop: app.accountStop,
-            accountName: accountWidths.values.max() ?? 0,
+            accountName: (accountWidths.values.max() ?? 0) + (accountNames ? AccountStripeDot.size + AccountColumn.gap : 0),
             above: above,
             side: side
         )
@@ -636,7 +638,10 @@ struct PhoneTabBarView: View {
                     }
                 }
                 .frame(width: column.picture, height: column.picture)
-                if isButtonOnLeft { picture; name } else { name; picture }
+                let dot = Group {
+                    if accountNames, let account { AccountStripeDot(id: account.id) }
+                }
+                if isButtonOnLeft { picture; dot; name } else { name; dot; picture }
             }
             // The pictures' middle is the button's.
             .padding(isButtonOnLeft ? .leading : .trailing, TabBarGeometry.height / 2 - AccountColumn.inset - column.picture / 2)
