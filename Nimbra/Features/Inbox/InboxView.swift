@@ -27,7 +27,7 @@ struct InboxView: View {
     }
 
     var body: some View {
-        let reopened = reopened
+        let reopenings = reopened
         let threads = app.inboxThreads
         let shown = app.inboxFilter.apply(threads)
         let listing = app.inboxListing
@@ -113,7 +113,7 @@ struct InboxView: View {
                 case .thread(let id):
                     let asks = path.contains(.gatekeeper)
                     ThreadReader(id: id, source: asks ? nil : .list(.inbox))
-                        .id(reopened)
+                        .id(reopenings)
                         .environment(\.asksAboutSender, asks)
                 case .gatekeeper: GatekeeperView(key: app.inboxKey).inboxHeader(.gatekeeper)
                 case .senderGroup(let ref): SenderGroupView(ref: ref)
