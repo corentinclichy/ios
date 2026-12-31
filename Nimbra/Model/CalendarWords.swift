@@ -56,6 +56,9 @@ nonisolated enum CalendarWords {
         return "\(days), \(words.prefix(1).lowercased() + words.dropFirst())"
     }
 
+    /// "14:30 – 15:30".
+    static func hours(_ event: CalendarEvent) -> String { "\(time(event.start.date)) – \(time(event.end.date))" }
+
     /// "30 min", "1 hr, 30 min".
     static func length(minutes: Int) -> String {
         Duration.seconds(minutes * 60).formatted(.units(allowed: [.hours, .minutes], width: .abbreviated))

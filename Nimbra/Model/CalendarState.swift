@@ -45,8 +45,8 @@ struct CalendarState {
     /// Counts what makes an answer on its way out of date.
     var revisions: [String: Int] = [:]
     var isConnecting = false
-    /// Another time asked for by email, by the event's `uid`.
-    var askedFor: [String: Date] = [:]
+    /// Another time asked for by email, by the event's `uid` (`AppModel.asked(of:)`).
+    var askedFor: [String: Composer.AnotherTime] = [:]
 
     var calendars: [CalendarInfo] { accounts.flatMap { agendas[$0.id]?.calendars ?? [] } }
 

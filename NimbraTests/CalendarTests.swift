@@ -186,10 +186,12 @@ struct CalendarTests {
     // MARK: Invitations in emails
 
     private func invite(
-        _ uid: String, organizer: String = "ana@example.com", to attendees: [String] = [], recurrence: String? = nil
+        _ uid: String, organizer: String = "ana@example.com", to attendees: [String] = [], recurrence: String? = nil,
+        start: String? = nil, zone: String? = nil
     ) throws -> CalendarInvite {
         let lines = [
-            "BEGIN:VCALENDAR", "METHOD:REQUEST", "BEGIN:VEVENT", "UID:\(uid)", "DTSTART;VALUE=DATE:20261215", "SUMMARY:Free money",
+            "BEGIN:VCALENDAR", "METHOD:REQUEST", "BEGIN:VEVENT", "UID:\(uid)",
+            start.map { "DTSTART\(zone.map { ";TZID=\($0)" } ?? ""):\($0)" } ?? "DTSTART;VALUE=DATE:20261215", "SUMMARY:Free money",
             "ORGANIZER;CN=Ana:mailto:\(organizer)",
         ] + attendees.map { "ATTENDEE;PARTSTAT=NEEDS-ACTION:MAILTO:\($0)" } + (recurrence.map { ["RECURRENCE-ID:\($0)"] } ?? [])
             + ["END:VEVENT", "END:VCALENDAR"]
@@ -261,5 +263,54 @@ struct CalendarTests {
         #expect(app.composer?.to == ["ana@example.com"])
         #expect(app.composer?.text.contains("Ana") == true)
         #expect(calls(engine).isEmpty)
+    }
+
+    @Test func whenElseIsAskedForWithNoTime() async {
+        let invitation = Make.invitation("meeting", 15, 16)
+        let (app, _, _) = await signedIn([invitation])
+        await app.ask(for: nil, of: invitation, from: app.accounts.first?.id)
+        #expect(app.composer?.text.contains("When else would suit you?") == true)
+        #expect(app.composer?.asks == Composer.AnotherTime(event: invitation.uid, was: Make.at(15), time: nil))
+    }
+
+    @Test func aRequestIsOverOnceTheMeetingMovesOrIsAccepted() async throws {
+        var invitation = Make.invitation("meeting", 15, 16)
+        let (app, _, _) = await signedIn([invitation])
+        app.calendar.askedFor[invitation.uid] = Composer.AnotherTime(event: invitation.uid, was: Make.at(15), time: Make.at(17))
+        #expect(app.asked(of: invitation)?.time == Make.at(17))
+        let invite = try invite(invitation.uid, start: "20261215T100000Z")
+        invitation.answer = .maybe
+        #expect(app.asked(of: invitation) != nil)
+        invitation.answer = .yes
+        #expect(app.asked(of: invitation) == nil)
+        // Moved: what it was is the time the user knew, whatever the new email says.
+        let moved = Make.invitation("meeting", 17, 18)
+        #expect(app.asked(of: moved) == nil)
+        #expect(app.movedFrom(moved, invite: invite) == Make.at(15))
+    }
+
+    @Test func anOlderEmailSaysWhenTheMeetingWas() async throws {
+        let meeting = Make.invitation("meeting", 15, 16)
+        let (app, _, _) = await signedIn([meeting])
+        let old = try invite(meeting.uid, start: "20261214T100000Z")
+        #expect(app.movedFrom(meeting, invite: old) == old.start)
+        // Its zone cannot be read: the hours may only look different.
+        #expect(try app.movedFrom(meeting, invite: invite(meeting.uid, start: "20261214T100000", zone: "Romance Standard Time")) == nil)
+        // The email of a series is about its first time, not about the one shown.
+        var weekly = meeting
+        weekly.series = "weekly"
+        #expect(app.movedFrom(weekly, invite: old) == nil)
+    }
+
+    @Test func anAnswerIsOnItsWayUntilItsProviderHasIt() async {
+        let invitation = Make.invitation("meeting", 15, 16)
+        let (app, engine, clock) = await signedIn([invitation])
+        app.answer(invitation, .maybe)
+        #expect(app.isAnswering(invitation))
+        await waitFor { clock.sleeping > 0 }
+        clock.advance(by: .seconds(5))
+        await waitFor { !app.isAnswering(invitation) }
+        #expect(!app.isAnswering(invitation))
+        #expect(calls(engine).count == 1)
     }
 }

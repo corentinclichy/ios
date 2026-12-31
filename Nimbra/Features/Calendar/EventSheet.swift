@@ -73,7 +73,7 @@ struct EventSheet: View {
     }
 
     private func hasClash(_ event: CalendarEvent) -> Bool {
-        app.calendar.askedFor[event.uid] != nil || !app.calendar.book.clashes(with: event).isEmpty
+        app.asked(of: event) != nil || !app.calendar.book.clashes(with: event).isEmpty
     }
 
     private func isSoon(_ event: CalendarEvent) -> Bool {
@@ -173,7 +173,7 @@ struct EventSheet: View {
                 }
             }
             .padding(.top, 16)
-        } else if event.host != nil, event.isWaiting, app.calendar.askedFor[event.uid] == nil, !event.isAllDay, hasClash(event) {
+        } else if event.host != nil, event.isWaiting, app.asked(of: event) == nil, !event.isAllDay, hasClash(event) {
             SecondaryButton("Ask \(event.host?.shortName ?? "") for another time") { propose(event) }
                 .padding(.top, 16)
         }

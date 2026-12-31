@@ -92,6 +92,17 @@ nonisolated struct CalendarBook: Sendable {
         return clashes(from: event.start.date, to: event.end.date, moving: event)
     }
 
+    /// Of the next times of a meeting that repeats, up to `most`, how many have something in the
+    /// way.
+    func clashes(ofSeries event: CalendarEvent, after now: Date, most: Int = 8) -> (clashing: Int, times: [CalendarEvent]) {
+        guard let series = event.series else { return (0, []) }
+        let same = events.filter {
+            $0.series == series && $0.accountId == event.accountId && $0.calendarId == event.calendarId && $0.end.date > now
+        }
+        let times = Array(same.sorted { $0.start.date < $1.start.date }.prefix(most))
+        return (times.count { !clashes(with: $0).isEmpty }, times)
+    }
+
     /// The days another time is looked for in (`freeTimes`): two weeks, from one before the
     /// event's or from now.
     static func daysLooked(at event: CalendarEvent, after now: Date) -> ClosedRange<Date> {

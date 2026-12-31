@@ -119,7 +119,10 @@ final class Composer: Identifiable {
     nonisolated struct AnotherTime: Hashable, Sendable {
         /// The event's `uid`.
         var event: String
-        var time: Date
+        /// When it was to be: once its organizer moves it, the request is over.
+        var was: Date
+        /// The time asked for; nil: only when would suit them.
+        var time: Date?
     }
 
     var asks: AnotherTime?

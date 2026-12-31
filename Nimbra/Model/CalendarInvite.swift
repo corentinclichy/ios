@@ -9,6 +9,8 @@ nonisolated struct CalendarInvite: Equatable, Sendable {
     /// When it ends. For an event of whole days, the start of its last day.
     var end: Date
     var isAllDay = false
+    /// Its start is in a time zone that is known here, so it can be compared with another.
+    var isStartSure = true
     var location: String?
     var notes: String?
     var url: URL?
@@ -80,6 +82,7 @@ nonisolated struct CalendarInvite: Equatable, Sendable {
             start: start.date,
             end: end,
             isAllDay: isAllDay,
+            isStartSure: isAllDay || isSure(startProperty.value, params: startProperty.params),
             location: text("LOCATION"),
             notes: text("DESCRIPTION"),
             url: first("URL").flatMap { URL(string: $0.value.trimmingCharacters(in: .whitespaces)) }.flatMap { url in
@@ -151,6 +154,11 @@ nonisolated struct CalendarInvite: Equatable, Sendable {
         }
         format.dateFormat = "yyyyMMdd'T'HHmmss"
         return format.date(from: String(value.prefix(15))).map { ($0, false) }
+    }
+
+    /// Whether a DATE-TIME says its zone in a way that can be read (`date`).
+    private static func isSure(_ value: String, params: [String: String]) -> Bool {
+        value.trimmingCharacters(in: .whitespaces).hasSuffix("Z") || params["TZID"].flatMap(TimeZone.init(identifier:)) != nil
     }
 
     /// The address of a `mailto:`.

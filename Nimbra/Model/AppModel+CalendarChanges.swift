@@ -21,7 +21,6 @@ extension AppModel {
         case .no: name.isEmpty ? String(localized: "Answered") : String(localized: "\(name) gets your no")
         case .waiting: String(localized: "Answered")
         }
-        calendar.askedFor[event.uid] = nil
         hold(CalendarChange(kind: .answer(event, answer, times)), saying: text)
     }
 
@@ -207,6 +206,36 @@ extension AppModel {
 
     // MARK: Another time
 
+    /// What was asked of an invitation's organizer. Over once they move it, or the user says yes
+    /// to it as it is.
+    func asked(of event: CalendarEvent) -> Composer.AnotherTime? {
+        guard !event.uid.isEmpty, event.answer != .yes, let asked = calendar.askedFor[event.uid], asked.was == event.start.date else { return nil }
+        return asked
+    }
+
+    /// An email asking for another time is in its undo time, or on its way.
+    func isAsking(of event: CalendarEvent) -> Bool {
+        outbox.contains { $0.composer.asks.map { $0.event == event.uid && $0.was == event.start.date } ?? false }
+    }
+
+    /// When a meeting was to be before its organizer moved it: as it was when the user asked for
+    /// another time, else as its email says. Nil when it did not move, or that is not certain.
+    func movedFrom(_ event: CalendarEvent, invite: CalendarInvite) -> Date? {
+        let start = event.start.date
+        guard !event.isAllDay, !invite.isAllDay else { return nil }
+        if event.series == nil, let asked = calendar.askedFor[event.uid], asked.was != start { return asked.was }
+        guard event.series == nil || invite.recurrence != nil, invite.isStartSure, invite.start != start else { return nil }
+        return invite.start
+    }
+
+    /// An answer to it has not gone to its provider yet: Undo may still take it back.
+    func isAnswering(_ event: CalendarEvent) -> Bool {
+        calendar.changes.contains { change in
+            guard case .answer(let other, _, _) = change.kind else { return false }
+            return other.key == event.key
+        }
+    }
+
     /// The mail account that writes for an event's calendar: the one with its address, else the
     /// only one with an alias of it.
     func sender(for event: CalendarEvent) -> Account.ID? {
@@ -216,10 +245,10 @@ extension AppModel {
         return others.count == 1 ? others[0].id : nil
     }
 
-    /// An email to who invited, asking for another time, in the composer: the user reads it and
-    /// sends it. The invitation waits for an answer meanwhile. `chosen`: the account the user
+    /// An email to who invited, asking for another time (nil: when would suit them), in the
+    /// composer: the user reads it and sends it. The invitation waits for an answer meanwhile. `chosen`: the account the user
     /// picked to write from, when none has the calendar's address (`sender(for:)`).
-    func ask(for time: TimeStretch, of event: CalendarEvent, from chosen: Account.ID? = nil) async {
+    func ask(for time: TimeStretch?, of event: CalendarEvent, from chosen: Account.ID? = nil) async {
         let own = sender(for: event)
         guard let host = event.host, let from = own ?? chosen, let account = account(from) else { return }
         let composer = Composer(kind: .new, from: from)
@@ -231,20 +260,24 @@ extension AppModel {
         let text = Self.askingWords(for: time, of: event, to: host)
         composer.text = text
         composer.written = textToHtml(text: text)
-        composer.asks = Composer.AnotherTime(event: event.uid, time: time.start)
+        composer.asks = Composer.AnotherTime(event: event.uid, was: event.start.date, time: time?.start)
         composer.signature = await startingSignature(for: from, alias: composer.alias)
         await startProtected(composer)
         present(composer)
     }
 
     /// The email's words, as the Mac writes them.
-    static func askingWords(for time: TimeStretch, of event: CalendarEvent, to guest: EventGuest) -> String {
+    static func askingWords(for time: TimeStretch?, of event: CalendarEvent, to guest: EventGuest) -> String {
         let hello = guest.firstName.isEmpty ? String(localized: "Hi,") : String(localized: "Hi \(guest.firstName),")
         let was = event.start.date
         let conflict = String(localized: "I have a conflict on \(CalendarWords.day(was)) at \(CalendarWords.time(was)).")
-        let offer = Calendar.days.isDate(was, inSameDayAs: time.start)
-            ? String(localized: "Can we move our meeting to \(CalendarWords.time(time.start))?")
-            : String(localized: "Can we move our meeting to \(CalendarWords.day(time.start)) at \(CalendarWords.time(time.start))?")
+        let offer = if let time {
+            Calendar.days.isDate(was, inSameDayAs: time.start)
+                ? String(localized: "Can we move our meeting to \(CalendarWords.time(time.start))?")
+                : String(localized: "Can we move our meeting to \(CalendarWords.day(time.start)) at \(CalendarWords.time(time.start))?")
+        } else {
+            String(localized: "When else would suit you?")
+        }
         return [hello, "\(conflict) \(offer)", String(localized: "Thank you,")].joined(separator: "\n\n")
     }
 }

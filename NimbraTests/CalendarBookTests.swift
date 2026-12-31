@@ -61,6 +61,18 @@ struct CalendarBookTests {
         #expect(times.allSatisfy { $0.start >= Make.at(9) && book.clashes(from: $0.start, to: $0.end, moving: meeting).isEmpty })
     }
 
+    @Test func aSeriesSaysHowManyOfItsNextTimesDoNotFit() {
+        let weeks = (0..<10).map { week in
+            var event = Make.invitation("week\(week)", 15, 16, on: Make.day(15 + week * 7))
+            event.series = "weekly"
+            return event
+        }
+        let taken = [Make.event("lunch", 15.5, 17), Make.event("call", 14, 15.5, on: Make.day(29)), Make.event("late", 15, 16, on: Make.day(15 + 9 * 7))]
+        let next = Make.book(weeks + taken).clashes(ofSeries: weeks[0], after: Make.at(8))
+        #expect(next.times.count == 8)
+        #expect(next.clashing == 2)
+    }
+
     @Test func anInvitationThatRepeatsWaitsOnce() {
         var first = Make.invitation("first", 9, 10)
         first.series = "weekly"

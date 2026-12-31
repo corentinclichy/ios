@@ -3,7 +3,7 @@ import NimbraCore
 
 /// The sample's two calendar accounts and their events, around today: the invitation of the
 /// sample mail's .ics among them, over another dinner. `-Calendar none` starts with none
-/// connected.
+/// connected; `-Invitation many|moved|series|full` makes the invitation harder to answer.
 nonisolated struct SampleCalendar {
     var accounts = DemoLaunch.string("Calendar") == "none" ? [] : SampleCalendar.accounts
     var calendars = SampleCalendar.calendars
@@ -83,6 +83,28 @@ nonisolated struct SampleCalendar {
         offsite.uid = "offsite-dinner@nimbra.sample"
         offsite.notes = "Dinner at eight for the whole team."
         offsite.guests += [guest(SampleData.mira, .yes), guest(SampleData.noor, .waiting)]
+        switch DemoLaunch.string("Invitation") {
+        case "many":
+            events.append(event("printer", "Call with the printer about the spring catalogue and its posters", in: work, start: at(1, 19, 45), end: at(1, 20, 30)))
+            events.append(event("bath", "Bath time", in: home, start: at(1, 21, 30), end: at(1, 22, 0)))
+        case "moved":
+            offsite.start = at(5, 11, 0)
+            offsite.end = at(5, 13, 0)
+        case "series":
+            offsite.series = "offsite-dinner"
+            offsite.original = offsite.start
+            for week in 1...3 {
+                var next = offsite
+                next.id += "-\(week)"
+                next.start = at(1 + week * 7, 20, 0)
+                next.end = at(1 + week * 7, 22, 0)
+                next.original = next.start
+                events.append(next)
+            }
+        case "full":
+            for day in 0...16 { events.append(event("full-\(day)", "Workshop", in: work, start: at(day, 7, 0), end: at(day, 19, 0))) }
+        default: break
+        }
         events.append(offsite)
         // MARK: Later
         events.append(event("dentist", "Dentist", in: home, start: at(3, 9, 0), end: at(3, 9, 45)))
