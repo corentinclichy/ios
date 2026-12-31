@@ -21,7 +21,7 @@ struct NimbraApp: App {
         _responder = State(initialValue: responder)
         delegate.app = app
         // MARK: Widgets: a button of theirs runs here, the app started for it if need be.
-        WidgetPressIntent.pressed = { [weak app] id, undoes in await app?.widgetPressed(id, undoes: undoes) }
+        WidgetPress.pressed = { [weak app] id, undoes in await app?.widgetPressed(id, undoes: undoes) }
     }
 
     var body: some Scene {

@@ -202,7 +202,8 @@ store, so the app writes what they show:
   `PushSnapshot` is, never in a file. `AppModel.updateWidgets()` writes it each time the badge is set again, which
   covers leaving the app, the background refresh and a Gmail push, and has them drawn again only when it changed. A
   Microsoft push only runs the notification extension, so the widgets have that mail at the next refresh.
-- **Done and Undo** are `WidgetPressIntent`, which iOS runs in the app, started in the background if need be. The
+- **Done and Undo** are `WidgetPressIntent`, which iOS runs in the app, started in the background if need be. Before
+  iOS 27 only a `LiveActivityIntent` does (`WidgetPressSessionIntent`), after which iOS 27 would wait three seconds. The
   conversation leaves the widget at once and is archived 8 seconds later, or as another is done or the app comes to
   the front, so Undo only lets go of it. It stays in the snapshot until the engine has taken it, so an app that iOS ended does it later.
 - **Encrypted mail**: a conversation known to have come encrypted never shows its subject. For an account that has, or had, a

@@ -14,7 +14,7 @@ struct ConversationLine: View {
     var body: some View {
         HStack(spacing: 0) {
             Opens(.conversation(conversation.id, replies: false)) { mail }
-            Button(intent: WidgetPressIntent(conversation.id)) { symbol("done") }
+            PressButton(press: WidgetPress(id: conversation.id)) { symbol("done") }
                 .buttonStyle(.plain)
                 .accessibilityLabel(Text(verbatim: "\(String(localized: "Done")), \(conversation.sender)"))
             if isLarge {
@@ -78,6 +78,24 @@ struct ConversationLine: View {
     }
 }
 
+/// A button that runs in the app, by the intent this iOS has for it.
+private struct PressButton<Label: View>: View {
+    let press: WidgetPress
+    @ViewBuilder let label: Label
+
+    var body: some View {
+        #if compiler(>=6.4)
+        if #available(iOS 27.0, *) {
+            Button(intent: WidgetPressIntent(press)) { label }
+        } else {
+            Button(intent: WidgetPressSessionIntent(press)) { label }
+        }
+        #else
+        Button(intent: WidgetPressSessionIntent(press)) { label }
+        #endif
+    }
+}
+
 /// What was just done, with Undo, for a few seconds.
 struct UndoLine<Said: ShapeStyle, Press: ShapeStyle>: View {
     let held: WidgetSnapshot.Held
@@ -94,7 +112,7 @@ struct UndoLine<Said: ShapeStyle, Press: ShapeStyle>: View {
                 .accessibilityHidden(true)
             Text("Done")
                 .foregroundStyle(said)
-            Button(intent: WidgetPressIntent(held.id, undoes: true)) {
+            PressButton(press: WidgetPress(id: held.id, undoes: true)) {
                 Text("Undo")
                     .font(.nimbra(12, bold: true))
                     .foregroundStyle(button)
