@@ -359,8 +359,24 @@ final class AppModel {
     /// Mailboxes shows every account's mailboxes: All inboxes is the one selected there.
     /// Kept across launches with the account and category.
     var showsEveryAccount = false {
-        didSet { keepPlace() }
+        didSet {
+            keepPlace()
+            guard inboxFollowsMailboxes, showsEveryAccount != oldValue, phase == .signedIn else { return }
+            Task { await showInbox() }
+        }
     }
+    /// The Inbox tab shows what Mailboxes does, one account or all of them (`showAccount`):
+    /// the iPhone's, set by its layout. Every account's to begin with.
+    var inboxFollowsMailboxes = false {
+        didSet {
+            // The one account picked stays the one shown as a Duo unfolds.
+            if !inboxFollowsMailboxes, oldValue, !showsEveryAccount, spaceAccounts.count > 1 { inboxMergesAccounts = false }
+            guard inboxFollowsMailboxes, !oldValue, !hasFollowedMailboxes else { return }
+            hasFollowedMailboxes = true
+            if spaceAccounts.count > 1 { showsEveryAccount = true }
+        }
+    }
+    @ObservationIgnored private var hasFollowedMailboxes = false
     /// The signed-out accounts' sheet is up (`SignedOutCard`), and shows the alert itself.
     var showsSignInSheet = false
     /// The Inbox tab lists every account's inbox (the iPhone's, set by its layout); the
