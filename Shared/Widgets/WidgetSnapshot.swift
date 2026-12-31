@@ -57,11 +57,25 @@ nonisolated struct WidgetSnapshot: Codable, Equatable, Sendable {
         let sender: String
         let isUnread: Bool
         let since: Date
+        /// The conversation's newest email as the widget showed it: Done is not for one that
+        /// came after.
+        var date: Date?
 
         /// How long Undo is offered, and how long the change is held: longer, as iOS may be a
         /// little late to take Undo off.
         static let undoLasts: TimeInterval = 6
         static let lasts: TimeInterval = 8
+        /// Past it, the app was ended before it could: the inbox is looked at again first.
+        static let late: TimeInterval = 60
+    }
+
+    /// A conversation that left the inbox, by a widget or in the app: the engine's own list has
+    /// it until the inbox is refreshed, and it stays out of the widgets meanwhile.
+    nonisolated struct Gone: Codable, Equatable, Sendable {
+        let id: Conversation.ID
+        /// Its newest email then: with a newer one, it is back.
+        let date: Date
+        let since: Date
     }
 
     /// Unread mail in the accounts below that are not aside, as the app icon's badge counts it.
@@ -80,6 +94,7 @@ nonisolated struct WidgetSnapshot: Codable, Equatable, Sendable {
     /// Done before that, until the engine has taken it: an app that iOS ends goes on with them
     /// the next time it runs.
     var leaving: [Held] = []
+    var gone: [Gone] = []
 
     var pending: [Held] { leaving + (held.map { [$0] } ?? []) }
 

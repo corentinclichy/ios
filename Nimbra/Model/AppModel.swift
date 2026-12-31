@@ -511,6 +511,10 @@ final class AppModel {
     @ObservationIgnored var widgetRevision = 0
     /// Conversations done from a widget that this app is archiving now.
     @ObservationIgnored var widgetPressesUnderWay: Set<WidgetSnapshot.Conversation.ID> = []
+    /// Conversations back in a list since they left it: the widgets show them again.
+    @ObservationIgnored var widgetReturns: Set<MailThread.ID> = []
+    /// The preferences were read since the app started: until then they are the defaults.
+    @ObservationIgnored var hasReadPreferences = false
     /// Goes up when a widget's tap asks for the inbox, whatever is open.
     var asksForInbox = 0
 

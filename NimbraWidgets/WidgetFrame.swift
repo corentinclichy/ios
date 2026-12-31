@@ -11,7 +11,7 @@ struct WidgetFrame<Inside: View>: View {
     var body: some View {
         Group {
             if let snapshot = entry.snapshot {
-                // It names people, accounts and Spaces: hidden on a locked iPhone.
+                // It names people, accounts and Spaces: marked private, for iOS to hide on a locked iPhone.
                 inside(snapshot).privacySensitive()
             } else {
                 VStack(alignment: .leading, spacing: 0) {

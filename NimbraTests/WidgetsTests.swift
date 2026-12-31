@@ -230,6 +230,58 @@ struct WidgetsTests {
         #expect(app.widgetStore.snapshot?.held == nil)
     }
 
+    @Test func whatWasArchivedStaysOutUntilTheInboxIsRefreshedOrNewMailComes() async {
+        let engine = twoInboxes()
+        let app = await signedIn(engine)
+        await app.widgetPressed(id("g1", "a"), undoes: false)
+        await app.carryOutPress()
+        // The engine's own list still has it.
+        await app.updateWidgets()
+        #expect(threads(app) == ["b", "c"])
+        #expect(app.widgetStore.snapshot?.gone.map(\.id) == [id("g1", "a")])
+        engine.state.withLock { state in
+            state.cached[ListingKey(account: "g1", mailbox: .inbox)] = [Fixture.row("a", unread: true, at: 400), Fixture.row("c", at: 100)]
+        }
+        await app.updateWidgets()
+        #expect(threads(app) == ["a", "b", "c"])
+        #expect(app.widgetStore.snapshot?.gone.isEmpty == true)
+    }
+
+    @Test func aLateDoneIsNotForAReplyThatCameSince() async throws {
+        let engine = twoInboxes()
+        let app = await signedIn(engine)
+        engine.state.withLock { state in
+            state.fresh[ListingKey(account: "g1", mailbox: .inbox)] = ThreadPage(
+                threads: [Fixture.row("a", unread: true, at: 400), Fixture.row("c", at: 100)], nextPage: nil
+            )
+        }
+        // As the app started again finds it, an hour later.
+        var snapshot = try #require(app.widgetStore.snapshot)
+        let row = try #require(snapshot.conversations.first)
+        snapshot.leaving = [.init(id: row.id, sender: row.sender, isUnread: row.isUnread, since: clock.now.addingTimeInterval(-3600), date: row.date)]
+        app.widgetStore.show(snapshot)
+        await app.carryOutLeftPress()
+        #expect(!engine.calls.contains("apply a done"))
+        #expect(threads(app) == ["a", "b", "c"])
+    }
+
+    @Test func withoutAWidgetNothingIsKept() async {
+        let app = await signedIn(twoInboxes())
+        app.widgetStore.isUsed = { false }
+        await app.updateWidgets()
+        #expect(app.widgetStore.snapshot == nil)
+    }
+
+    @Test func startedInTheBackgroundTheyFollowThePreferences() async {
+        let engine = twoInboxes()
+        let app = await signedIn(engine)
+        app.hasReadPreferences = false
+        app.preferences.conversations.toggle()
+        let kept = engine.preferences().conversations
+        await app.updateWidgets()
+        #expect(app.preferences.conversations == kept)
+    }
+
     @Test func undoBringsItBackAndNothingIsArchived() async {
         let engine = twoInboxes()
         let app = await signedIn(engine)

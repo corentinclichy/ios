@@ -84,14 +84,14 @@ extension AppModel {
             guard !Task.isCancelled else { return }
             await withdrawReadNotificationsInBackground()
             guard !Task.isCancelled else { return }
-            // MARK: Widgets
-            await listChangedInboxes()
-            guard !Task.isCancelled else { return }
             await sent
             await left
             guard !Task.isCancelled else { return }
             // MARK: Push: renewed when due.
             await syncPush()
+            guard !Task.isCancelled else { return }
+            // MARK: Widgets: last, as the rest matters without them too.
+            await listChangedInboxes()
         }
         let finished = await Self.finishes(work, within: budget)
         await updateBadge()

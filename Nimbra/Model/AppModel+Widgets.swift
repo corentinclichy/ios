@@ -21,6 +21,18 @@ extension AppModel {
             return
         }
         let revision = widgetRevision
+        let isUsed = await widgetStore.isUsed()
+        guard revision == widgetRevision else { return }
+        guard isUsed else {
+            // Nothing of the mail is kept for no widget, but for what is still to be done.
+            if widgetStore.snapshot?.pending.isEmpty != false { widgetStore.show(nil) }
+            return
+        }
+        // iOS started the app in the background: whether mail is listed by conversation is not
+        // known yet, and Done on one is not Done on an email.
+        if !hasReadPreferences {
+            guard await loadPreferences(), revision == widgetRevision else { return }
+        }
         let counted = accounts.filter { account in
             notifies(account.id) && !account.isOff && !signedOut.contains(account.id)
         }
@@ -33,10 +45,14 @@ extension AppModel {
                 listed[id] = threads.map { Array($0.filter { $0.id.account == id }.prefix(Self.widgetRows)) }
             }
         }
+        let stored = widgetStore.snapshot
+        var hidden = Set(leftInbox.keys)
+        hidden.formUnion(stored?.pending.map(\.id) ?? [])
+        hidden.formUnion(stored?.gone.map(\.id) ?? [])
         let asked = WidgetMail.Asked(
-            accounts: ids, most: Self.widgetRows, pending: Set(widgetStore.snapshot?.pending.map(\.id) ?? []),
+            accounts: ids, most: Self.widgetRows, hidden: hidden,
             listed: listed.values.joined().map { .init(account: $0.id.account, thread: $0.id.thread) },
-            hadKey: Set(widgetStore.snapshot?.accounts.filter(\.mayDecrypt).map(\.id) ?? [])
+            hadKey: Set(stored?.accounts.filter(\.mayDecrypt).map(\.id) ?? [])
         )
         guard let kept = await engine(work: { WidgetMail(engine: $0, asked: asked) }), revision == widgetRevision else { return }
 
@@ -62,6 +78,9 @@ extension AppModel {
             return
         }
 
+        let gone = goneFromWidgets(before?.gone ?? [], rows: rows, asked: hidden)
+        rows.removeAll { row in gone.contains { $0.id == row.id } }
+
         let names = WidgetAccountNames.of(counted.map { ($0.nickname, $0.email) })
         var snapshot = WidgetSnapshot()
         snapshot.accounts = zip(counted, names).map { account, name in
@@ -79,7 +98,39 @@ extension AppModel {
         for row in rows { snapshot.newest[row.id.account] = max(row.date, snapshot.newest[row.id.account] ?? .distantPast) }
         snapshot.held = before?.held.flatMap { held in accounts.contains { $0.id == held.id.account } ? held : nil }
         snapshot.leaving = before?.leaving.filter { held in accounts.contains { $0.id == held.id.account } } ?? []
+        snapshot.gone = gone
         widgetStore.show(snapshot)
+    }
+
+    /// The conversations that left an inbox here lately, and when.
+    private var leftInbox: [WidgetSnapshot.Conversation.ID: Date] {
+        var gone: [WidgetSnapshot.Conversation.ID: Date] = [:]
+        for entry in left where entry.key.mailbox == .inbox {
+            gone[.init(account: entry.id.account, thread: entry.id.thread)] = entry.at
+        }
+        return gone
+    }
+
+    /// Those of `rows`, as the engine keeps them, that have left the inbox. One stays out until
+    /// the engine no longer lists it (it was `asked` about), newer mail comes to it, it is
+    /// brought back, or the server still lists it well after.
+    private func goneFromWidgets(
+        _ before: [WidgetSnapshot.Gone], rows: [WidgetSnapshot.Conversation], asked: Set<WidgetSnapshot.Conversation.ID>
+    ) -> [WidgetSnapshot.Gone] {
+        let listed = Dictionary(rows.map { ($0.id, $0.date) }, uniquingKeysWith: max)
+        var gone = before.filter { !widgetReturns.contains(MailThread.ID(account: $0.id.account, thread: $0.id.thread)) }
+        for (id, since) in leftInbox where !gone.contains(where: { $0.id == id }) {
+            // Newer mail came to it since: it is back.
+            if let date = listed[id], date <= since { gone.append(.init(id: id, date: date, since: since)) }
+        }
+        widgetReturns = []
+        return gone.filter { entry in
+            guard accounts.contains(where: { $0.id == entry.id.account }) else { return false }
+            guard let date = listed[entry.id] else { return !asked.contains(entry.id) }
+            let refreshed = inboxCurrentSince[entry.id.account] ?? .distantPast
+            return date <= entry.date && refreshed < entry.since.addingTimeInterval(Self.leftKept)
+        }
+        .sorted { ($0.since, $0.id.thread) < ($1.since, $1.id.thread) }
     }
 
     /// Nothing of the mail just cleared stays in the widgets, nor comes back with a look begun
@@ -95,8 +146,9 @@ extension AppModel {
 
     /// In the background: brings up to date the inboxes a check found changed and nothing
     /// listed again since, so that the widgets have the new mail also without notifications.
-    /// Network, only for those.
+    /// Network, only for those, and only with a widget to show them.
     func listChangedInboxes() async {
+        guard await widgetStore.isUsed() else { return }
         for account in accounts.map(\.id) {
             guard !Task.isCancelled else { return }
             guard let changed = inboxChangedSince[account], (inboxCurrentSince[account] ?? .distantPast) < changed else { continue }
@@ -133,7 +185,7 @@ extension AppModel {
         guard !snapshot.pending.contains(where: { $0.id == id }), let row = snapshot.conversations.first(where: { $0.id == id }) else { return }
         // Undo is for the last one.
         if let before = snapshot.held { snapshot.leaving.append(before) }
-        let held = WidgetSnapshot.Held(id: id, sender: row.sender, isUnread: row.isUnread, since: clock.now())
+        let held = WidgetSnapshot.Held(id: id, sender: row.sender, isUnread: row.isUnread, since: clock.now(), date: row.date)
         snapshot.held = held
         widgetStore.show(snapshot)
 
@@ -168,6 +220,8 @@ extension AppModel {
     private func archiveLeaving() async {
         for held in widgetStore.snapshot?.leaving ?? [] {
             guard !Task.isCancelled else { return }
+            // Another run may have done it since.
+            guard widgetStore.snapshot?.leaving.contains(held) == true else { continue }
             guard widgetPressesUnderWay.insert(held.id).inserted else { continue }
             await archive(held)
             widgetPressesUnderWay.remove(held.id)
@@ -175,25 +229,37 @@ extension AppModel {
     }
 
     /// As Done on a notification (`answerNotification`). Kept until the engine has answered;
-    /// refused, the conversation is back in the widget.
+    /// refused, the conversation is back in the widget, as when mail came to it after Done.
     private func archive(_ held: WidgetSnapshot.Held) async {
         let id = MailThread.ID(account: held.id.account, thread: held.id.thread)
         // The Keychain is still locked, say: the next time.
         do throws(MailError) { try await openEngine() } catch { return }
         if accounts.isEmpty { await reloadAccounts() }
-        let outcome = await engine(for: id.account) { engine in
+        // Long after, in an app started again: the inbox may have a reply nobody has seen.
+        let isLate = clock.now().timeIntervalSince(held.since) > WidgetSnapshot.Held.late
+        let outcome = await engine(for: id.account) { engine -> Bool in
             _ = try? engine.wakeDue(accountId: id.account)
-            return try engine.apply(accountId: id.account, threadId: id.thread, action: .done)
+            if isLate { _ = try? engine.refreshMailbox(accountId: id.account, mailbox: .inbox) }
+            let row = (try? engine.cachedThreads(accountId: id.account, mailbox: .inbox))?.first { $0.id == id.thread }
+            if let shown = held.date, let row, MailThread(row: row, account: id.account).date > shown { return false }
+            _ = try engine.apply(accountId: id.account, threadId: id.thread, action: .done)
+            return true
         }
         // Cut short, it may not have been asked at all.
         if outcome == nil, Task.isCancelled { return }
         if var snapshot = widgetStore.snapshot {
             snapshot.leaving.removeAll { $0 == held }
-            if outcome != nil { snapshot = snapshot.without(held.id, isUnread: held.isUnread) }
+            if outcome == true {
+                snapshot.gone.removeAll { $0.id == held.id }
+                snapshot.gone.append(.init(id: held.id, date: held.date ?? clock.now(), since: clock.now()))
+                snapshot = snapshot.without(held.id, isUnread: held.isUnread)
+            }
             widgetStore.show(snapshot)
         }
-        if outcome != nil {
+        if outcome == false { await updateWidgets() }
+        if outcome == true {
             remove(id)
+            widgetReturns.remove(id)
             // Sets the badge again, and so the widgets.
             await withdrawNotifications(of: [id])
         }
@@ -249,9 +315,10 @@ extension AppModel {
 private nonisolated struct WidgetMail: Sendable {
     nonisolated struct Asked: Sendable {
         let accounts: [Account.ID]
-        /// Conversations of each account, besides those `pending`.
+        /// Conversations of each account, besides those `hidden`.
         let most: Int
-        let pending: Set<WidgetSnapshot.Conversation.ID>
+        /// Done, or gone from the inbox: they take no other's place.
+        let hidden: Set<WidgetSnapshot.Conversation.ID>
         /// Those the app lists itself, to know which to withhold.
         let listed: [WidgetSnapshot.Conversation.ID]
         /// The accounts that had a key: it may be removed since, and what it decrypted kept.
@@ -295,7 +362,8 @@ private nonisolated struct WidgetMail: Sendable {
         for id in asked.accounts {
             unread[id] = (try? engine.cachedCounts(accountId: id))?.first { $0.labelId == "INBOX" }.map { Int($0.unread) } ?? 0
             let inbox = (try? engine.cachedThreads(accountId: id, mailbox: .inbox)) ?? []
-            let shown = inbox.prefix(asked.most) + inbox.dropFirst(asked.most).filter { asked.pending.contains(.init(account: id, thread: $0.id)) }
+            func isHidden(_ row: NimbraCore.ThreadRow) -> Bool { asked.hidden.contains(.init(account: id, thread: row.id)) }
+            let shown = Array(inbox.filter { !isHidden($0) }.prefix(asked.most)) + inbox.filter(isHidden)
             rows[id] = shown.map { row in
                 Row(row: row, isWithheld: isWithheld(id, row.id), color: row.senderAddress.flatMap { engine.avatarColor(address: $0) })
             }
