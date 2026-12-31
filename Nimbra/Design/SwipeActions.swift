@@ -35,7 +35,7 @@ struct SwipeAction: Identifiable {
     let role: Role
     /// It takes the row out of its list: the row slides on out the way it was swiped and its
     /// room closes, then the action runs.
-    let leaves: Bool
+    var leaves: Bool
     /// What the button, a full swipe and VoiceOver's action run.
     var run: () -> Void
 

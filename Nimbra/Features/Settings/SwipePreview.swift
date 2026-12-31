@@ -57,6 +57,8 @@ struct SwipePreview: View {
         return kinds.enumerated().map { place, kind in
             var action = ThreadSwipes.action(kind, id: thread(index).id, app: app, snooze: {}, deleteForever: {})
             action.run = { tried(kind, index) }
+            // A sample stays: Done and Trash spring it back as the others do.
+            action.leaves = false
             // The outermost to the left is the full swipe's, alone when both are the same.
             let choice = towardsRight ? $right : place == kinds.count - 1 && leftFull != .none ? $leftFull : $left
             action.menu = AnyView(SwipeChoicePicker(title: Text(action.title), selection: choice))

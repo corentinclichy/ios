@@ -259,7 +259,11 @@ struct SignatureEditorView: View {
     }
 
     private func switchMode(from old: SignatureEditorMode, to new: SignatureEditorMode) {
-        if old == .text { source = writtenHTML }
+        if old == .text {
+            source = writtenHTML
+            // Left before its picture was read: what it was is still what is saved.
+            if original == nil, source == signature?.html { original = draft }
+        }
         if new == .text { readSource() }
     }
 

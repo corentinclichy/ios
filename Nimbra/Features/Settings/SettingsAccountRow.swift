@@ -34,11 +34,11 @@ struct SettingsAccountRow: View {
                 Text(verbatim: account.name)
                     .nimbraText(.body)
                     .foregroundStyle(Color.textPrimary)
-                if signIn == nil {
-                    Text(verbatim: account.email)
-                        .nimbraText(.footnote)
-                        .foregroundStyle(Color.textTertiary)
-                } else {
+                // Always there: two accounts signed out can have the same name.
+                Text(verbatim: account.email)
+                    .nimbraText(.footnote)
+                    .foregroundStyle(Color.textTertiary)
+                if signIn != nil {
                     Text("Signed out")
                         .nimbraText(.footnote)
                         .foregroundStyle(Color.textSecondary)
