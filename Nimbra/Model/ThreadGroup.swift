@@ -36,7 +36,7 @@ nonisolated struct ThreadGroup: Identifiable, Sendable {
         return groups
     }
 
-    /// The Inbox's threads as it lists them: with Starred first on (Settings › Appearance)
+    /// The Inbox's threads as it lists them: with Starred first on (Settings › Lists and swipes)
     /// and a thread starred, the starred ones above the rest without groups, as the Mac
     /// does; otherwise the groups alone.
     static func inbox(

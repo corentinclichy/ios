@@ -2,8 +2,8 @@ import SwiftUI
 
 /// The kit's Thread Row: avatar, who it names (`RowPeople`), count and label, time, then the subject on its
 /// own line and two lines of the latest message (Subject=Own line), or the subject and the
-/// start of the message side by side on one line (Subject=Beside), as Settings › Appearance
-/// › Subject on its own line says. In a list of several accounts, its account and the time
+/// start of the message side by side on one line (Subject=Beside), as Settings › Lists
+/// and swipes › Subject on its own line says. In a list of several accounts, its account and the time
 /// are a line above the sender, and the message takes one line, so the row is as tall.
 struct ThreadRow: View {
     let thread: MailThread
@@ -31,7 +31,7 @@ struct ThreadRow: View {
     @Environment(\.selectedThread) private var selectedThread
     /// While threads are being selected: whether this one is (`SelectingRow`); nil otherwise.
     @Environment(\.rowCheck) private var check
-    /// A list of several accounts: the row says which is its own (Settings › Appearance ›
+    /// A list of several accounts: the row says which is its own (Settings › Lists and swipes ›
     /// Account names).
     @Environment(\.listsEveryAccount) private var listsEveryAccount
     @AppStorage(ListLook.accountNamesKey) private var accountNames = ListLook.accountNamesByDefault

@@ -60,7 +60,7 @@ its own file:
 | `AppModel+HeldSends.swift`    | Send later messages due that cannot be protected: told once, opened off the list, `SendLaterLock` |
 | `AppModel+Scheduled.swift`    | The Scheduled list: an account's or the Space's Send later messages, Send now, Change time, Cancel schedule |
 | `AppModel+ScheduledWriting.swift` | A Send later message opened in Compose: it keeps its time, and never goes while it is written |
-| `AppModel+Keys.swift`         | The accounts' keys and certificates, other people's keys (Settings › Keys), Add key |
+| `AppModel+Keys.swift`         | The accounts' keys and certificates, other people's keys (Settings › Privacy & Security › Keys), Add key |
 | `AppModel+Search.swift`       | Search: one account, or every one of the Space from All inboxes; the device's matches at once, then each server's, a page at a time |
 | `AppModel+RecentSearches.swift` | The last five searches gone through with, in a protected file on this device (`KeptList`), forgotten with the mail kept here |
 | `AppModel+SearchHub.swift`    | Search's shelves before anything is typed (`SearchHub`): people, files of kept threads, drafts, and the mail read last (ids and times only, in a `KeptList`) |
@@ -207,7 +207,7 @@ What each upcoming area starts from:
 - **Reading** (done): HTML in a locked-down `WKWebView` (`Features/Thread/Web/`: a Content-Security-Policy that
   blocks everything remote, the page's JavaScript off, a content rule list, no navigation, a non-persistent store;
   remote images only through the `nimbra-image:` scheme, which the engine's `fetchRemoteImage` answers: they load by
-  default, as on the Mac (`loadImages`, Settings › Appearance), or once allowed for a message;
+  default, as on the Mac (`loadImages`, Settings › Reading), or once allowed for a message;
   the Mac's `dark_mail.js` in a content world of its own), the reader (`blocks`) otherwise, attachments in protected
   temporary files for Quick Look and sharing, and `markReadAfterMs`.
 - **Compose and sending** (done): the composer (`Composer`, `Features/Compose/`) opens from the tab bar, an answer

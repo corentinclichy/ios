@@ -3,7 +3,7 @@ import NimbraCore
 import Testing
 @testable import Nimbra
 
-/// The list's look (Settings › Appearance), as on the Mac: each row of a list of several
+/// The list's look (Settings › Lists and swipes), as on the Mac: each row of a list of several
 /// accounts names its account, in its colour.
 @MainActor
 struct ListLookTests {

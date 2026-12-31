@@ -9,6 +9,11 @@ extension AppModel {
         accounts(of: key).filter { signedOut.contains($0.id) }
     }
 
+    /// Whether Settings offers to sign an account in again: signed out, and turned on.
+    func needsSignIn(_ account: Account) -> Bool {
+        !account.isOff && signedOut.contains(account.id)
+    }
+
     /// The accounts to list in the place of a mailbox's mail: none while it has something to
     /// show, or one of its accounts can still bring it. An account's own mailbox names that
     /// account first, then the others of its Space that are signed out too.

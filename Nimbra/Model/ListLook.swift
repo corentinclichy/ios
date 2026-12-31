@@ -1,6 +1,6 @@
 import SwiftUI
 
-/// The list's look (Settings › Appearance): each row of a list of several accounts says
+/// The list's look (Settings › Lists and swipes): each row of a list of several accounts says
 /// which account it is of. Kept on this device.
 nonisolated enum ListLook {
     /// The `@AppStorage` key: a line with the account's colour and name over each row of a
