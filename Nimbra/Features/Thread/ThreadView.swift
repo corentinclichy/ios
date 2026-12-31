@@ -45,6 +45,8 @@ struct ThreadView: View {
     @State private var touch = LastTouch()
     @State private var linkPlace: CGPoint?
     @State private var fullLink: LinkConfirmation?
+    /// A tapped phone number, waiting for the person to call or write to it.
+    @State private var phone: PhoneLink?
     @State private var readerHeight: CGFloat = .infinity
     /// A list's unsubscribe page, waiting for the person to open it.
     @State private var unsubscribePage: URL?
@@ -305,6 +307,15 @@ struct ThreadView: View {
                     Button("Cancel", role: .cancel) {}
                 } message: { confirmation in
                     Text(verbatim: confirmation.preview)
+                }
+                // The number is in the button: a title would say it twice.
+                .confirmationDialog(Text(verbatim: phone?.number ?? ""), isPresented: isPresent($phone), titleVisibility: .hidden, presenting: phone) { phone in
+                    switch phone.action {
+                    case .call: Button("Call \(phone.number)") { openURL(phone.url) }
+                    case .message: Button("Message \(phone.number)") { openURL(phone.url) }
+                    }
+                    Button("Copy Number") { UIPasteboard.general.string = phone.number }
+                    Button("Cancel", role: .cancel) {}
                 }
                 .position(x: x, y: place.y)
         }
@@ -657,8 +668,8 @@ struct ThreadView: View {
         }
     }
 
-    /// A web link shows its address first; a mail link opens a new message; a link to an
-    /// email opens it here in Nimbra.
+    /// A web link shows its address first, and a phone link its number; a mail link opens a
+    /// new message; a link to an email opens it here in Nimbra.
     private func follow(_ url: URL, in thread: MailThread?) {
         if AppModel.isMessageLink(url) {
             app.openMessageLink(url)
@@ -667,6 +678,10 @@ struct ThreadView: View {
         guard MailNavigation.leavesApp(url) else { return }
         if url.scheme?.lowercased() == "mailto" {
             _ = app.openMailto(url)
+        } else if let number = PhoneLink(url) {
+            linkPlace = touch.point
+            phone = number
+            touch.point = nil
         } else {
             let confirmation = LinkConfirmation(
                 url: url, accessibility: dynamicTypeSize.isAccessibilitySize, availableHeight: readerHeight
