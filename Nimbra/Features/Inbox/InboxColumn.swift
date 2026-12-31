@@ -143,7 +143,7 @@ struct InboxList: View {
         }
         // Rows pick their thread beside the list (`selectThread`), or open it over it.
         .navigationDestination(for: MailThread.ID.self) { id in
-            ThreadView(id: id)
+            ThreadReader(id: id, source: .list(.inbox))
         }
     }
 }

@@ -17,6 +17,9 @@ struct InboxView: View {
     @State private var scroll = ScrollPosition(edge: .top)
     /// How far the list is pulled down: Inbox zero's words come down with it.
     @State private var pulled: CGFloat = 0
+    /// Counts the times a notification or link asked for the thread the path has already, while
+    /// its page had gone on to another one (`ThreadReader`): the page starts over on it.
+    @State private var reopened = 0
 
     init(path: Binding<[MailboxNavigation.MailboxPage]>, reservesHeaderSpace: Bool = false) {
         _path = path
@@ -24,6 +27,7 @@ struct InboxView: View {
     }
 
     var body: some View {
+        let reopened = reopened
         let threads = app.inboxThreads
         let shown = app.inboxFilter.apply(threads)
         let listing = app.inboxListing
@@ -106,7 +110,11 @@ struct InboxView: View {
             .inboxHeader(.list)
             .navigationDestination(for: MailboxNavigation.MailboxPage.self) { page in
                 switch page {
-                case .thread(let id): ThreadView(id: id).environment(\.asksAboutSender, path.contains(.gatekeeper))
+                case .thread(let id):
+                    let asks = path.contains(.gatekeeper)
+                    ThreadReader(id: id, source: asks ? nil : .list(.inbox))
+                        .id(reopened)
+                        .environment(\.asksAboutSender, asks)
                 case .gatekeeper: GatekeeperView(key: app.inboxKey).inboxHeader(.gatekeeper)
                 case .senderGroup(let ref): SenderGroupView(ref: ref)
                 case .mailbox, .scheduled, .templates: EmptyView()
@@ -150,6 +158,7 @@ struct InboxView: View {
         // A tapped notification opens its thread here, as a tap on its row does.
         .onChange(of: app.notifiedThread, initial: true) { _, notified in
             guard let notified else { return }
+            if path.last == .thread(notified.id), app.steppedThread?.from == notified.id { reopened += 1 }
             path = [.thread(notified.id)]
             app.notifiedThread = nil
             #if DEBUG
