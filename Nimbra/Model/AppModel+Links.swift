@@ -12,6 +12,24 @@ extension AppModel {
         isNimbraLink(text: url.absoluteString)
     }
 
+    /// Opens a link another app or a widget handed over: one of Nimbra's own, or a `mailto:`
+    /// one. One that started the app waits for its accounts to be listed.
+    func openLink(_ url: URL) {
+        guard phase != .launching else {
+            waitingLink = url
+            return
+        }
+        waitingLink = nil
+        guard !Self.isMessageLink(url) else {
+            openNimbraLink(url)
+            return
+        }
+        guard openMailto(url) else { return }
+        // Their sheets would keep the new message from showing.
+        isSearching = false
+        showsSettings = false
+    }
+
     /// Opens one of Nimbra's own links: a widget's (`openWidgetLink`), else an email's.
     func openNimbraLink(_ link: URL) {
         if WidgetLink(link) != nil { openWidgetLink(link) } else { openMessageLink(link) }
@@ -36,7 +54,7 @@ extension AppModel {
     /// The link that started the app, now that its accounts are listed.
     func openWaitingLink() {
         guard let link = waitingLink else { return }
-        openNimbraLink(link)
+        openLink(link)
     }
 
     private func findLinked(_ link: URL) async {

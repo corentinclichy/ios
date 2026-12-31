@@ -23,9 +23,9 @@ extension AppModel {
         set { if !newValue { alert = nil } }
     }
 
-    /// The toast Settings shows over its pages: only what its filters say. Any other (Undo
+    /// The toast Settings shows over its pages: only what they say themselves. Any other (Undo
     /// send) stays in the window, where its action can open what it needs to.
-    var settingsToast: Toast? { showsSettings && toast?.isAboutFilters == true ? toast : nil }
+    var settingsToast: Toast? { showsSettings && toast?.isForSettings == true ? toast : nil }
 
     /// The toasts the window shows, from the top, two at most: the one up, unless Settings has
     /// it, over the latest message still in its undo time.

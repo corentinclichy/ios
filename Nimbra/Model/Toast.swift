@@ -36,9 +36,10 @@ nonisolated struct Toast: Identifiable, Equatable, Sendable {
     /// How much of an action on many conversations has gone out (0 to 1): a ring takes the
     /// icon's place while it runs.
     var progress: Double?
-    /// Said of a filter (saved, deleted with Undo): Settings shows it while it is open
+    /// Said of what Settings changes (a filter deleted, an account moved to a Space): Settings
+    /// shows it while it is open
     /// (`AppModel.settingsToast`).
-    var isAboutFilters = false
+    var isForSettings = false
 
     init(
         icon: NimbraIcon, text: String, action: Action? = nil, duration: Duration? = .seconds(4),

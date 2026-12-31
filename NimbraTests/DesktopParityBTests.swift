@@ -74,7 +74,7 @@ struct SwipeChoiceTests {
     }
 }
 
-/// Starred first (Settings › Appearance): the Inbox's starred threads above the rest.
+/// Starred first (Settings › Lists and swipes): the Inbox's starred threads above the rest.
 struct StarredFirstTests {
     private let calendar = Calendar(identifier: .gregorian)
     private let now = Date(timeIntervalSince1970: 1_765_000_000)

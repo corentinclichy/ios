@@ -1,10 +1,11 @@
 import NimbraCore
 import SwiftUI
 
-/// 08 · Settings · About: the app and engine versions, the website, privacy and terms.
+/// 08 · Settings · Backup and About: the app and engine versions, the settings backup, the
+/// website, privacy and terms.
 struct AboutView: View {
     var body: some View {
-        SettingsScreen(title: Text("About")) {
+        SettingsScreen(title: Text("Backup and About")) {
             VStack(spacing: 8) {
                 Image(.appIconPreview)
                     .resizable()
@@ -24,6 +25,9 @@ struct AboutView: View {
             .padding(.bottom, 16)
             .accessibilityElement(children: .combine)
 
+            BackupGroup()
+
+            Color.clear.frame(height: 8)
             GroupCard {
                 link(Text("Visit website"), icon: .link, to: "https://nimbra.me", value: "nimbra.me", divider: false)
                 link(Text("Privacy"), icon: .lock, to: "https://nimbra.me/privacy")
